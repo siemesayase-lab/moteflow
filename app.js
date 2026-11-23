@@ -1287,6 +1287,19 @@
       showToast('Inställningar sparade framgångsrikt!');
     });
 
+    // Supabase inputs prefilling
+    const savedSbUrl = localStorage.getItem('moteflow_supabase_url');
+    const savedSbKey = localStorage.getItem('moteflow_supabase_anon_key');
+    const sbUrlInput = document.getElementById('input-supabase-url');
+    const sbKeyInput = document.getElementById('input-supabase-key');
+    const sbBadge = document.getElementById('supabase-status-badge');
+    if (sbUrlInput && savedSbUrl) sbUrlInput.value = savedSbUrl;
+    if (sbKeyInput && savedSbKey) sbKeyInput.value = savedSbKey;
+    if (savedSbUrl && savedSbKey && sbBadge) {
+      sbBadge.textContent = 'Ansluten till Supabase';
+      sbBadge.className = 'rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 border border-emerald-300';
+    }
+
     // Integration connect buttons
     document.querySelectorAll('.btn-toggle-integration').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1392,6 +1405,26 @@
       closeSearchPalette();
       navigate('kalender');
       setTimeout(() => openMeetingDetails(meetingId), 100);
+    }
+  };
+
+  // --- SUPABASE SETTINGS HANDLER ---
+  window.saveSupabaseSettings = function() {
+    const url = document.getElementById('input-supabase-url')?.value.trim() || '';
+    const key = document.getElementById('input-supabase-key')?.value.trim() || '';
+    if (!url || !key) {
+      showToast('Ange både Supabase Project URL och Anon Key', 'error');
+      return;
+    }
+    if (window.MoteFlowDB) {
+      window.MoteFlowDB.setCredentials(url, key);
+      const badge = document.getElementById('supabase-status-badge');
+      if (badge) {
+        badge.textContent = 'Ansluten till Supabase';
+        badge.className = 'rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 border border-emerald-300';
+      }
+      showToast('✅ Supabase-databas ansluten framgångsrikt!');
+      if (window.confetti) confetti({ particleCount: 60, spread: 60 });
     }
   };
 
