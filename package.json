@@ -1,0 +1,19 @@
+{
+  "name": "moteflow",
+  "version": "1.0.0",
+  "description": "MoteFlow - Mötesbokningsplattform och Säljsystem",
+  "scripts": {
+    "dev": "npx serve -p 3000 .",
+    "start": "npx serve -p 3000 .",
+    "build": "echo 'Static build ready'"
+  },
+  "keywords": [
+    "moteflow",
+    "motesbokning",
+    "sales",
+    "crm",
+    "b2b"
+  ],
+  "author": "MoteFlow Team",
+  "license": "MIT"
+}

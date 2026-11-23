@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="sv" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MoteFlow — Mötesbokningsplattformen för moderna säljteam</title>
+  <meta name="description" content="Fyll säljarnas kalendrar med kvalificerade beslutsfattare. MoteFlow automatiserar mötesbokning, lead routing och CRM-synk för nordiska tillväxtbolag.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CDN for robust dynamic utility generation -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              DEFAULT: '#3b52d9',
+              soft: '#eff2ff',
+              hover: '#2d42c5',
+              dark: '#1e2b8f'
+            },
+            surface: '#f8fafc',
+            branddark: '#090d1a'
+          },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons & Confetti -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    /* ================= BULLETPROOF TYPOGRAPHY & BREATHING ROOM ================= */
+    * {
+      box-sizing: border-box;
+    }
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #1e293b;
+      background-color: #fcfdfe;
+      line-height: 1.8;
+      letter-spacing: 0.005em;
+      overflow-x: hidden;
+    }
+
+    /* Headings with generous line heights and normal letter spacing (prevent crowding) */
+    h1, h2, h3, h4, h5, h6, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.01em;
+      line-height: 1.32;
+    }
+
+    h1 {
+      line-height: 1.25 !important;
+      letter-spacing: -0.015em !important;
+    }
+
+    h2 {
+      line-height: 1.3 !important;
+      letter-spacing: -0.01em !important;
+    }
+
+    h3 {
+      line-height: 1.35 !important;
+    }
+
+    /* Paragraphs and descriptive copy with wide line spacing */
+    p {
+      line-height: 1.82;
+      margin-bottom: 0.5rem;
+    }
+
+    .lead-text {
+      font-size: 1.18rem;
+      line-height: 1.85;
+      color: #475569;
+    }
+
+    /* Visual Backgrounds */
+    .bg-grid-ambient {
+      background-size: 48px 48px;
+      background-image: 
+        linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+    }
+    
+    .hero-glow {
+      background: radial-gradient(circle at 50% 0%, rgba(59, 82, 217, 0.12) 0%, rgba(252, 253, 254, 0) 72%);
+    }
+
+    /* Elevated, spacious cards */
+    .premium-card {
+      background: #ffffff;
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      border-radius: 1.5rem;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.02);
+      transition: all 0.25s ease;
+    }
+    .premium-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 40px -4px rgba(15, 23, 42, 0.07), 0 4px 12px -2px rgba(15, 23, 42, 0.03);
+      border-color: rgba(59, 82, 217, 0.35);
+    }
+
+    /* Pill Badges */
+    .badge-chip {
+      background: rgba(59, 82, 217, 0.08);
+      color: #2b3eb5;
+      border: 1px solid rgba(59, 82, 217, 0.18);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    /* Onboarding Selection Card */
+    .option-card-ui {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 1.25rem;
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-card-ui:hover {
+      border-color: #3b52d9;
+      background: #f8faff;
+      transform: translateY(-2px);
+    }
+    .option-card-ui.selected {
+      border-color: #3b52d9;
+      background: #eff3fe;
+      box-shadow: 0 0 0 2px #3b52d9;
+    }
+
+    /* Custom range slider */
+    input[type=range] {
+      accent-color: #3b52d9;
+    }
+  </style>
+</head>
+<body class="selection:bg-primary-soft selection:text-primary">
+
+  <!-- ================= 1. ANNOUNCEMENT BAR ================= -->
+  <aside aria-label="Tillkännagivande" class="bg-[#090d1a] text-slate-200 text-xs py-3 px-4 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3 truncate">
+        <span class="inline-flex items-center rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400 border border-emerald-500/30">
+          Nyhet 2026
+        </span>
+        <span class="truncate text-slate-300">MoteFlow 2.4 med automatisk tvåvägssynk för Google Meet, Microsoft 365 och HubSpot CRM.</span>
+      </div>
+      <a href="app.html" class="hidden sm:inline-flex items-center gap-2 font-semibold text-white hover:text-blue-300 transition ml-6 shrink-0">
+        <span>Öppna live-plattformen</span>
+        <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ================= 2. NAVIGATION HEADER ================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 transition-all">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <a href="index.html" class="flex items-center gap-3.5 group">
+        <div class="bg-gradient-to-br from-primary to-indigo-700 grid h-10 w-10 place-items-center rounded-xl text-white shadow-md transition group-hover:scale-105">
+          <i data-lucide="calendar-days" class="h-5 w-5 text-white"></i>
+        </div>
+        <span class="font-display text-xl font-bold tracking-tight text-slate-950">MoteFlow</span>
+      </a>
+
+      <!-- Desktop Nav Links (Generous Gap) -->
+      <nav class="hidden md:flex items-center gap-9 text-sm font-medium text-slate-600">
+        <a href="#funktioner" class="hover:text-slate-950 transition py-1">Funktioner</a>
+        <a href="#sa-fungerar-det" class="hover:text-slate-950 transition py-1">Så fungerar det</a>
+        <a href="#kalkylator" class="hover:text-slate-950 transition py-1">ROI-Kalkylator</a>
+        <a href="#kundcase" class="hover:text-slate-950 transition py-1">Kunder</a>
+        <a href="#priser" class="hover:text-slate-950 transition py-1">Priser</a>
+        <a href="#faq" class="hover:text-slate-950 transition py-1">FAQ</a>
+      </nav>
+
+      <!-- Right Action CTA Buttons -->
+      <div class="flex items-center gap-4">
+        <a href="app.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-slate-950 px-3.5 py-2 rounded-xl transition hover:bg-slate-100">
+          <span>Logga in</span>
+        </a>
+        <button onclick="openOnboarding()" class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold px-5 py-2.5 text-sm shadow-md transition hover:shadow-lg hover:scale-[1.02] cursor-pointer">
+          <span>Skapa konto</span>
+          <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 3. HERO SECTION (SPATIOUS & REFINED) ================= -->
+  <section class="relative pt-24 pb-32 md:pt-36 md:pb-44 overflow-hidden bg-grid-ambient hero-glow">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+      
+      <!-- Social proof chip with generous breathing room -->
+      <div class="flex justify-center mb-10">
+        <div class="badge-chip inline-flex items-center gap-3 rounded-full px-5 py-2 text-xs shadow-sm">
+          <span class="flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>450+ nordiska säljteam bokar med MoteFlow</span>
+          <span class="text-slate-300">|</span>
+          <span class="text-slate-600 font-medium">94% mötesnärvaro</span>
+        </div>
+      </div>
+
+      <!-- Main Headline with Clean Line Heights and Margins -->
+      <div class="text-center max-w-4xl mx-auto">
+        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-950 mb-8">
+          Sluta förlora heta leads i inkorgen. <br class="hidden sm:inline">
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-slate-950 via-primary to-indigo-700">
+            Boka fler kvalificerade kundmöten.
+          </span>
+        </h1>
+
+        <p class="lead-text max-w-2xl mx-auto mb-12">
+          MoteFlow eliminerar all manuell mejlpingis, schemalägger möten direkt i säljarnas kalendrar och synkar data i realtid till ert CRM. Byggt för nordiska B2B-team som vill stänga fler affärer.
+        </p>
+
+        <!-- CTA Buttons with Generous Gaps -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-5 mb-10">
+          <button onclick="openOnboarding()" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 rounded-2xl bg-primary hover:bg-primary-hover text-white font-bold px-9 py-4 text-base shadow-xl hover:shadow-2xl transition hover:scale-[1.02] cursor-pointer">
+            <span>Starta gratis i 14 dagar</span>
+            <i data-lucide="arrow-right" class="h-5 w-5"></i>
+          </button>
+          <button onclick="scrollToDemo()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-2xl border border-slate-200 bg-white font-bold text-slate-700 px-8 py-4 text-base shadow-sm hover:bg-slate-50 hover:text-slate-950 transition cursor-pointer">
+            <i data-lucide="play-circle" class="h-5 w-5 text-primary"></i>
+            <span>Se interaktiv demo</span>
+          </button>
+        </div>
+
+        <!-- Trust markers with comfortable spacing -->
+        <div class="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-xs sm:text-sm text-slate-500">
+          <span class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> Inget kreditkort krävs</span>
+          <span class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> Kom igång på under 2 minuter</span>
+          <span class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> GDPR & Svensk datasäkerhet</span>
+        </div>
+      </div>
+
+      <!-- HERO VISUAL: INTERACTIVE BOOKING WIDGET (AIRY & CLEAN) -->
+      <div id="interactive-demo-widget" class="mt-24 max-w-5xl mx-auto">
+        <div class="bg-white rounded-3xl p-4 sm:p-8 shadow-2xl border border-slate-200/95 ring-1 ring-slate-900/5">
+          
+          <!-- Mockup top bar -->
+          <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 mb-8 bg-slate-50/80 rounded-2xl">
+            <div class="flex items-center gap-2">
+              <span class="h-3 w-3 rounded-full bg-rose-400"></span>
+              <span class="h-3 w-3 rounded-full bg-amber-400"></span>
+              <span class="h-3 w-3 rounded-full bg-emerald-400"></span>
+            </div>
+            <div class="flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-4 py-1.5 text-xs text-slate-500 font-mono shadow-sm">
+              <i data-lucide="lock" class="h-3.5 w-3.5 text-emerald-600"></i>
+              <span>moteflow.se/boka/erik-svensson</span>
+            </div>
+            <a href="app.html" class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline">
+              Öppna full app <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
+            </a>
+          </div>
+
+          <!-- Inside Interactive Widget: 2 Columns with Generous Padding -->
+          <div class="grid lg:grid-cols-12 gap-8 p-2 sm:p-4">
+            
+            <!-- Left: Salesperson Info & Meeting Type -->
+            <div class="lg:col-span-5 bg-slate-50/90 rounded-2xl p-7 border border-slate-200/90 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-4 mb-7">
+                  <div class="grid h-14 w-14 place-items-center rounded-2xl bg-primary-soft text-lg font-bold text-primary ring-2 ring-primary/20">
+                    ES
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-slate-950 text-base">Erik Svensson</h3>
+                    <p class="text-xs text-slate-500 mt-1">Säljchef · Nordic Sales AB</p>
+                  </div>
+                </div>
+
+                <div class="space-y-4">
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Välj mötestyp:</p>
+                  
+                  <label class="flex items-start gap-4 p-4 rounded-2xl border-2 border-primary bg-white shadow-sm cursor-pointer transition">
+                    <input type="radio" name="hero-meeting-type" value="Demo" checked class="mt-1 accent-primary">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-sm font-bold text-slate-950">30 min Live-Demo</span>
+                        <span class="text-xs text-primary font-bold">30 min</span>
+                      </div>
+                      <p class="text-xs text-slate-500 leading-relaxed">Genomgång av plattformen och hur ert säljteam kan boka fler möten.</p>
+                    </div>
+                  </label>
+
+                  <label class="flex items-start gap-4 p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 cursor-pointer transition">
+                    <input type="radio" name="hero-meeting-type" value="Behovsanalys" class="mt-1 accent-primary">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-sm font-bold text-slate-950">15 min Snabbavstämning</span>
+                        <span class="text-xs text-slate-500 font-semibold">15 min</span>
+                      </div>
+                      <p class="text-xs text-slate-500 leading-relaxed">Kort genomgång för att se om MoteFlow passar er nuvarande säljstack.</p>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Perks badge -->
+              <div class="mt-8 pt-6 border-t border-slate-200 space-y-2.5 text-xs text-slate-600">
+                <div class="flex items-center gap-2.5">
+                  <i data-lucide="video" class="h-4 w-4 text-primary"></i>
+                  <span>Automatisk Google Meet / Teams-länk ingår</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <i data-lucide="bell" class="h-4 w-4 text-primary"></i>
+                  <span>SMS-påminnelse skickas 15 min innan start</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Date & Slot Picker -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-7 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between pb-5 border-b border-slate-100 mb-6">
+                  <div>
+                    <h4 class="font-bold text-slate-950 text-base">Välj dag & tid som passar</h4>
+                    <p class="text-xs text-slate-500 mt-1">Tidszon: Europe/Stockholm (Svensk tid)</p>
+                  </div>
+                  <span class="text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    6 lediga tider idag
+                  </span>
+                </div>
+
+                <!-- Date selector buttons -->
+                <div class="grid grid-cols-4 gap-3 mb-7">
+                  <button class="py-3 px-2 text-center rounded-xl border-2 border-primary bg-primary-soft text-primary font-bold text-xs">
+                    <span class="block text-[10px] uppercase font-semibold text-slate-500 mb-1">Torsdag</span>
+                    <span>22 Okt</span>
+                  </button>
+                  <button class="py-3 px-2 text-center rounded-xl border border-slate-200 hover:bg-slate-50 font-medium text-xs text-slate-700">
+                    <span class="block text-[10px] uppercase font-semibold text-slate-400 mb-1">Fredag</span>
+                    <span>23 Okt</span>
+                  </button>
+                  <button class="py-3 px-2 text-center rounded-xl border border-slate-200 hover:bg-slate-50 font-medium text-xs text-slate-700">
+                    <span class="block text-[10px] uppercase font-semibold text-slate-400 mb-1">Måndag</span>
+                    <span>26 Okt</span>
+                  </button>
+                  <button class="py-3 px-2 text-center rounded-xl border border-slate-200 hover:bg-slate-50 font-medium text-xs text-slate-700">
+                    <span class="block text-[10px] uppercase font-semibold text-slate-400 mb-1">Tisdag</span>
+                    <span>27 Okt</span>
+                  </button>
+                </div>
+
+                <!-- Interactive Time Slots -->
+                <div class="mb-7">
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3.5">Lediga tider (22 oktober):</p>
+                  <div class="grid grid-cols-3 gap-3" id="hero-time-slots">
+                    <button onclick="selectHeroSlot('09:00')" class="hero-slot-btn py-3 px-3 text-xs font-medium rounded-xl border border-slate-200 hover:border-primary hover:text-primary transition bg-slate-50/50">09:00 - 09:30</button>
+                    <button onclick="selectHeroSlot('10:30')" class="hero-slot-btn py-3 px-3 text-xs font-medium rounded-xl border border-slate-200 hover:border-primary hover:text-primary transition bg-slate-50/50">10:30 - 11:00</button>
+                    <button onclick="selectHeroSlot('13:00')" class="hero-slot-btn py-3 px-3 text-xs font-medium rounded-xl border border-slate-200 hover:border-primary hover:text-primary transition bg-slate-50/50">13:00 - 13:30</button>
+                    <button onclick="selectHeroSlot('14:00')" class="hero-slot-btn py-3 px-3 text-xs font-bold rounded-xl border-2 border-primary bg-primary text-white shadow-md">14:00 - 14:30</button>
+                    <button onclick="selectHeroSlot('15:30')" class="hero-slot-btn py-3 px-3 text-xs font-medium rounded-xl border border-slate-200 hover:border-primary hover:text-primary transition bg-slate-50/50">15:30 - 16:00</button>
+                    <button onclick="selectHeroSlot('16:15')" class="hero-slot-btn py-3 px-3 text-xs font-medium rounded-xl border border-slate-200 hover:border-primary hover:text-primary transition bg-slate-50/50">16:15 - 16:45</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Booking Submit Button -->
+              <div class="pt-5 border-t border-slate-100 flex items-center justify-between">
+                <span id="hero-slot-selected-label" class="text-xs text-slate-700 font-semibold">Vald tid: Idag kl 14:00</span>
+                <button onclick="confirmHeroBooking()" class="inline-flex items-center gap-2 rounded-xl bg-slate-950 text-white px-5 py-2.5 text-xs font-bold hover:bg-slate-800 transition cursor-pointer">
+                  <i data-lucide="check" class="h-4 w-4"></i> Testa att boka nu
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 4. SOCIAL PROOF / LOGO MARQUEE ================= -->
+  <section class="py-20 bg-white border-y border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+      <p class="text-center text-xs font-bold uppercase tracking-widest text-slate-400 mb-12">
+        Förtroende från ledande nordiska säljorganisationer & tillväxtbolag
+      </p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-8 items-center justify-center opacity-80 grayscale hover:grayscale-0 transition-all">
+        <div class="flex items-center justify-center gap-2.5 font-display font-bold text-slate-800 text-sm tracking-tight">
+          <i data-lucide="box" class="h-4 w-4 text-primary"></i> Nordvik Logistik
+        </div>
+        <div class="flex items-center justify-center gap-2.5 font-display font-bold text-slate-800 text-sm tracking-tight">
+          <i data-lucide="zap" class="h-4 w-4 text-amber-500"></i> Norrlands Energi
+        </div>
+        <div class="flex items-center justify-center gap-2.5 font-display font-bold text-slate-800 text-sm tracking-tight">
+          <i data-lucide="building-2" class="h-4 w-4 text-blue-600"></i> Fjällsta Bygg
+        </div>
+        <div class="flex items-center justify-center gap-2.5 font-display font-bold text-slate-800 text-sm tracking-tight">
+          <i data-lucide="layers" class="h-4 w-4 text-indigo-500"></i> Tech Hub Sweden
+        </div>
+        <div class="flex items-center justify-center gap-2.5 font-display font-bold text-slate-800 text-sm tracking-tight">
+          <i data-lucide="compass" class="h-4 w-4 text-emerald-600"></i> Kiruna Gruvteknik
+        </div>
+        <div class="flex items-center justify-center gap-2.5 font-display font-bold text-slate-800 text-sm tracking-tight">
+          <i data-lucide="briefcase" class="h-4 w-4 text-violet-600"></i> Öresund Revision
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 5. PROBLEM VS SOLUTION ================= -->
+  <section class="py-28 sm:py-36 bg-slate-50/70">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-20">
+        <span class="badge-chip inline-block rounded-full px-4 py-1.5 text-xs font-semibold mb-5">Det traditionella problemet</span>
+        <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-slate-950 mb-6 leading-snug">
+          Hur mycket säljtid slösar ert team på mejlpingis varje vecka?
+        </h2>
+        <p class="lead-text">
+          Att manuellt bolla lediga tider dödar köpintentionen hos varma prospekts och leder till onödiga no-shows.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+        <!-- The Old Way -->
+        <div class="bg-white rounded-3xl p-8 sm:p-12 border border-rose-200/90 shadow-sm relative overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-4 mb-8">
+              <div class="h-12 w-12 rounded-2xl bg-rose-100 text-rose-600 grid place-items-center font-bold">
+                <i data-lucide="x" class="h-6 w-6"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-950 text-lg">Det gamla sättet</h3>
+                <p class="text-xs text-slate-500 mt-1">Manuell administration & förlorade affärer</p>
+              </div>
+            </div>
+
+            <ul class="space-y-6 text-sm text-slate-600 leading-relaxed">
+              <li class="flex items-start gap-4">
+                <i data-lucide="x-circle" class="h-5 w-5 text-rose-500 shrink-0 mt-0.5"></i>
+                <span><strong>5–8 mejl fram och tillbaka</strong> för att hitta en tid som passar båda parter.</span>
+              </li>
+              <li class="flex items-start gap-4">
+                <i data-lucide="x-circle" class="h-5 w-5 text-rose-500 shrink-0 mt-0.5"></i>
+                <span><strong>25–35% no-shows</strong> på grund av brist på SMS-påminnelser och förberedande länkar.</span>
+              </li>
+              <li class="flex items-start gap-4">
+                <i data-lucide="x-circle" class="h-5 w-5 text-rose-500 shrink-0 mt-0.5"></i>
+                <span><strong>Dubbelbokningar</strong> när säljarna glömmer uppdatera kalendern manuellt.</span>
+              </li>
+              <li class="flex items-start gap-4">
+                <i data-lucide="x-circle" class="h-5 w-5 text-rose-500 shrink-0 mt-0.5"></i>
+                <span><strong>Ojämn fördelning:</strong> Vissa säljare drunknar i leads medan andra har tomma dagar.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- The MoteFlow Way -->
+        <div class="bg-white rounded-3xl p-8 sm:p-12 border-2 border-primary shadow-xl relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 right-0 bg-primary text-white text-[11px] font-bold px-4 py-1.5 rounded-bl-xl tracking-wider">
+            REKOMMENDERAT
+          </div>
+          <div>
+            <div class="flex items-center gap-4 mb-8">
+              <div class="h-12 w-12 rounded-2xl bg-primary text-white grid place-items-center font-bold">
+                <i data-lucide="check" class="h-6 w-6"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-950 text-lg">MoteFlow-sättet</h3>
+                <p class="text-xs text-primary font-bold mt-1">100% automatiserat från första klick</p>
+              </div>
+            </div>
+
+            <ul class="space-y-6 text-sm text-slate-700 leading-relaxed">
+              <li class="flex items-start gap-4">
+                <i data-lucide="check-circle-2" class="h-5 w-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                <span><strong>Boka på 10 sekunder:</strong> Kunden väljer en tid som synkas direkt i Google / Outlook.</span>
+              </li>
+              <li class="flex items-start gap-4">
+                <i data-lucide="check-circle-2" class="h-5 w-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                <span><strong>94% mötesnärvaro:</strong> Automatiska SMS- och e-postaviseringar eliminerar no-shows.</span>
+              </li>
+              <li class="flex items-start gap-4">
+                <i data-lucide="check-circle-2" class="h-5 w-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                <span><strong>Automatisk Round-Robin:</strong> Rättvis fördelning till nästa lediga säljare.</span>
+              </li>
+              <li class="flex items-start gap-4">
+                <i data-lucide="check-circle-2" class="h-5 w-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                <span><strong>Inbyggd Kanban-pipeline:</strong> Se affärernas värde och flytta dem från möte till vunnen.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 6. BENTO GRID FEATURES ================= -->
+  <section id="funktioner" class="py-28 sm:py-36 bg-white">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-20">
+        <span class="badge-chip inline-block rounded-full px-4 py-1.5 text-xs font-semibold mb-5">Allt-i-ett plattform</span>
+        <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold text-slate-950 mb-6 leading-snug">
+          Byggd specifikt för hur framgångsrika säljteam arbetar idag
+        </h2>
+        <p class="lead-text">
+          Inga onödiga funktioner du aldrig använder. Bara det som faktiskt fyller kalendern och driver affärer framåt.
+        </p>
+      </div>
+
+      <!-- Bento Grid with Generous Padding -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- Bento 1: Smart Bokningsflöde (Span 2) -->
+        <div class="md:col-span-2 premium-card p-8 sm:p-12 flex flex-col justify-between">
+          <div class="mb-8">
+            <div class="h-12 w-12 rounded-2xl bg-primary-soft text-primary grid place-items-center mb-6">
+              <i data-lucide="calendar" class="h-6 w-6"></i>
+            </div>
+            <h3 class="font-display text-2xl font-bold text-slate-950 mb-4">Smarta personliga bokningslänkar</h3>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+              Varje säljare får en skräddarsydd länk (<code class="bg-slate-100 px-2.5 py-1 rounded-md text-primary font-mono text-xs">moteflow.se/boka/namn</code>) som tar hänsyn till bufferttider, max antal möten per dag och automatisk videomöteslänk via Google Meet eller Microsoft Teams.
+            </p>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/90 p-5">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-medium text-slate-700">
+              <span class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> Skydd mot möten back-to-back (15 min buffert)</span>
+              <span class="text-slate-400 font-mono">moteflow.se/boka/team</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bento 2: CRM & Kalendersynk (Span 1) -->
+        <div class="premium-card p-8 sm:p-12 flex flex-col justify-between">
+          <div class="mb-8">
+            <div class="h-12 w-12 rounded-2xl bg-violet-50 text-violet-600 grid place-items-center mb-6">
+              <i data-lucide="refresh-cw" class="h-6 w-6"></i>
+            </div>
+            <h3 class="font-display text-2xl font-bold text-slate-950 mb-4">Realtidssynk</h3>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Synkas automatiskt med Google Calendar, Microsoft Outlook, Slack och HubSpot CRM utan manuellt dubbelarbete.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 pt-6 border-t border-slate-100">
+            <span class="rounded-xl bg-white border border-slate-200 px-3.5 py-1.5 text-xs font-bold text-slate-800 shadow-sm">Google</span>
+            <span class="rounded-xl bg-white border border-slate-200 px-3.5 py-1.5 text-xs font-bold text-slate-800 shadow-sm">Outlook</span>
+            <span class="rounded-xl bg-white border border-slate-200 px-3.5 py-1.5 text-xs font-bold text-slate-800 shadow-sm">HubSpot</span>
+          </div>
+        </div>
+
+        <!-- Bento 3: Visuell Pipeline (Span 1) -->
+        <div class="premium-card p-8 sm:p-12 flex flex-col justify-between">
+          <div class="mb-8">
+            <div class="h-12 w-12 rounded-2xl bg-emerald-50 text-emerald-600 grid place-items-center mb-6">
+              <i data-lucide="square-kanban" class="h-6 w-6"></i>
+            </div>
+            <h3 class="font-display text-2xl font-bold text-slate-950 mb-4">Visuell Säljpipeline</h3>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Se var varje lead befinner sig. Dra affärer från <em>Kontaktad</em> till <em>Möte bokat</em> och vidare till <em>Vunnen</em>.
+            </p>
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-xs text-slate-500 mb-2.5 font-medium">
+              <span>Pipelinevärde</span>
+              <span class="font-bold text-slate-950 text-sm">2 940 000 kr</span>
+            </div>
+            <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full bg-primary rounded-full" style="width: 78%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bento 4: Round-Robin Team Routing (Span 2) -->
+        <div class="md:col-span-2 premium-card p-8 sm:p-12 flex flex-col justify-between">
+          <div class="mb-8">
+            <div class="h-12 w-12 rounded-2xl bg-amber-50 text-amber-600 grid place-items-center mb-6">
+              <i data-lucide="users" class="h-6 w-6"></i>
+            </div>
+            <h3 class="font-display text-2xl font-bold text-slate-950 mb-4">Rättvis lead-fördelning (Round-Robin)</h3>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+              När en besökare bokar ett möte från hemsidan fördelas det automatiskt till rätt säljare baserat på tillgänglighet, säljterritorium eller turordning. Inga varma leads faller mellan stolarna.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-4 items-center">
+            <div class="flex items-center gap-2.5 rounded-xl bg-white border border-slate-200 px-4 py-2.5 shadow-sm text-xs font-semibold text-slate-800">
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span> Erik S. (Nästa i kö)
+            </div>
+            <div class="flex items-center gap-2.5 rounded-xl bg-white border border-slate-200 px-4 py-2.5 shadow-sm text-xs font-semibold text-slate-800">
+              <span class="h-2.5 w-2.5 rounded-full bg-slate-400"></span> Sara N. (Upptagen till 14:00)
+            </div>
+            <div class="flex items-center gap-2.5 rounded-xl bg-white border border-slate-200 px-4 py-2.5 shadow-sm text-xs font-semibold text-slate-800">
+              <span class="h-2.5 w-2.5 rounded-full bg-slate-400"></span> Oskar L. (Ledig 15:30)
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 7. HOW IT WORKS (3 STEPS) ================= -->
+  <section id="sa-fungerar-det" class="py-28 sm:py-36 bg-[#090d1a] text-white">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-20">
+        <span class="inline-block rounded-full bg-primary/20 text-primary-soft border border-primary/30 px-4 py-1.5 text-xs font-semibold mb-5">
+          Enkel onboarding
+        </span>
+        <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold text-white mb-6 leading-snug">
+          Så fungerar det — igång på under två minuter
+        </h2>
+        <p class="text-slate-400 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
+          Inga krångliga IT-projekt eller konsulter krävs. Koppla kalendern och börja boka möten direkt.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- Step 1 -->
+        <div class="rounded-3xl bg-slate-900/90 p-8 sm:p-11 border border-slate-800 relative">
+          <span class="font-display text-5xl font-black text-slate-700/70 block mb-6">01</span>
+          <h3 class="font-bold text-white text-xl mb-3">Anslut din kalender</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Logga in med Google Workspace eller Microsoft 365 med ett enkelt klick. MoteFlow läser automatiskt av när du är upptagen.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="rounded-3xl bg-slate-900/90 p-8 sm:p-11 border border-slate-800 relative">
+          <span class="font-display text-5xl font-black text-primary/70 block mb-6">02</span>
+          <h3 class="font-bold text-white text-xl mb-3">Dela din unika länk</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Lägg länken i din mejlsignatur, skicka den på LinkedIn eller bädda in bokningswidgeten på företagets webbplats.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="rounded-3xl bg-slate-900/90 p-8 sm:p-11 border border-slate-800 relative">
+          <span class="font-display text-5xl font-black text-emerald-500/70 block mb-6">03</span>
+          <h3 class="font-bold text-white text-xl mb-3">Fyll kalendern & stäng affärer</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Kunden bokar själv på 15 sekunder. Båda parter får kalenderinbjudan, videolänk och automatiska SMS-påminnelser.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 8. INTERACTIVE ROI CALCULATOR ================= -->
+  <section id="kalkylator" class="py-28 sm:py-36 bg-white">
+    <div class="max-w-4xl mx-auto px-5 sm:px-6 lg:px-8">
+      <div class="bg-white rounded-3xl p-8 sm:p-14 border border-slate-200 shadow-xl">
+        
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <span class="badge-chip inline-block rounded-full px-4 py-1.5 text-xs font-semibold mb-5">Interaktiv Kalkylator</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-950 mb-5 leading-snug">
+            Räkna ut ditt säljteams potentiella vinst
+          </h2>
+          <p class="lead-text text-base">
+            Justera reglagen för att se hur mycket tid och pengar MoteFlow sparar ert team varje månad.
+          </p>
+        </div>
+
+        <!-- Sliders with Generous Margins -->
+        <div class="space-y-9 mb-14">
+          <div>
+            <div class="flex justify-between text-sm sm:text-base font-semibold text-slate-950 mb-3.5">
+              <span>Antal säljare i teamet:</span>
+              <span id="calc-salespeople-val" class="text-primary font-bold">5 säljare</span>
+            </div>
+            <input type="range" id="calc-salespeople" min="1" max="25" value="5" class="w-full h-3 bg-slate-200 rounded-lg cursor-pointer">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm sm:text-base font-semibold text-slate-950 mb-3.5">
+              <span>Bokade möten per säljare & vecka:</span>
+              <span id="calc-meetings-val" class="text-primary font-bold">6 möten</span>
+            </div>
+            <input type="range" id="calc-meetings" min="2" max="20" value="6" class="w-full h-3 bg-slate-200 rounded-lg cursor-pointer">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm sm:text-base font-semibold text-slate-950 mb-3.5">
+              <span>Genomsnittligt affärsvärde:</span>
+              <span id="calc-deal-val" class="text-primary font-bold">45 000 kr</span>
+            </div>
+            <input type="range" id="calc-deal" min="10000" max="250000" step="5000" value="45000" class="w-full h-3 bg-slate-200 rounded-lg cursor-pointer">
+          </div>
+        </div>
+
+        <!-- Result Box -->
+        <div class="rounded-3xl bg-[#090d1a] text-white p-8 sm:p-11 flex flex-col sm:flex-row items-center justify-between gap-8">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Uppskattad tidsbesparing & merintäkt:</p>
+            <div class="flex items-baseline gap-3 mb-2.5">
+              <span id="calc-result-hours" class="font-display text-4xl font-extrabold text-white">15 tim</span>
+              <span class="text-xs sm:text-sm text-slate-400">sparad admin per vecka</span>
+            </div>
+            <div class="flex items-baseline gap-3">
+              <span id="calc-result-revenue" class="font-display text-3xl font-bold text-emerald-400">+135 000 kr</span>
+              <span class="text-xs sm:text-sm text-slate-400">extra affärer per månad</span>
+            </div>
+          </div>
+          <button onclick="openOnboarding()" class="inline-flex items-center justify-center rounded-2xl bg-primary hover:bg-primary-hover text-white font-bold px-8 py-4 text-sm transition shadow-lg whitespace-nowrap cursor-pointer">
+            Kom igång nu
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 9. CUSTOMER TESTIMONIALS ================= -->
+  <section id="kundcase" class="py-28 sm:py-36 bg-slate-50/70">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-20">
+        <span class="badge-chip inline-block rounded-full px-4 py-1.5 text-xs font-semibold mb-5">Riktiga resultat</span>
+        <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-slate-950 mb-5 leading-snug">
+          Vad nordiska säljledare säger om MoteFlow
+        </h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- Testimonial 1 -->
+        <div class="premium-card p-8 sm:p-10 flex flex-col justify-between">
+          <div class="space-y-5">
+            <div class="flex text-amber-400 text-base">★★★★★</div>
+            <p class="text-sm sm:text-base text-slate-700 italic leading-relaxed">
+              "Vi ökade antalet genomförda demos med 38% under första kvartalet. Inga fler dubbelbokningar eller 10 mejl fram och tillbaka."
+            </p>
+          </div>
+          <div class="mt-8 flex items-center gap-3.5 pt-6 border-t border-slate-100">
+            <div class="grid h-12 w-12 place-items-center rounded-2xl bg-primary-soft text-sm font-bold text-primary">
+              AL
+            </div>
+            <div>
+              <p class="font-bold text-sm text-slate-950">Anna Lindqvist</p>
+              <p class="text-xs text-slate-500 mt-0.5">VD · Nordvik Logistik AB</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="premium-card p-8 sm:p-10 flex flex-col justify-between">
+          <div class="space-y-5">
+            <div class="flex text-amber-400 text-base">★★★★★</div>
+            <p class="text-sm sm:text-base text-slate-700 italic leading-relaxed">
+              "Att SMS-påminnelser ingår direkt minskade våra no-shows från 20% till under 5%. MoteFlow betalade sig självt på tre dagar."
+            </p>
+          </div>
+          <div class="mt-8 flex items-center gap-3.5 pt-6 border-t border-slate-100">
+            <div class="grid h-12 w-12 place-items-center rounded-2xl bg-violet-50 text-sm font-bold text-violet-600">
+              KN
+            </div>
+            <div>
+              <p class="font-bold text-sm text-slate-950">Karl Nyström</p>
+              <p class="text-xs text-slate-500 mt-0.5">IT- & Försäljningschef · Norrlands Energi</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="premium-card p-8 sm:p-10 flex flex-col justify-between">
+          <div class="space-y-5">
+            <div class="flex text-amber-400 text-base">★★★★★</div>
+            <p class="text-sm sm:text-base text-slate-700 italic leading-relaxed">
+              "Den visuella Kanban-pipelinen kopplad direkt till möteskalendern gör att säljteamet har 100% koll på affärerna hela vägen till avslut."
+            </p>
+          </div>
+          <div class="mt-8 flex items-center gap-3.5 pt-6 border-t border-slate-100">
+            <div class="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-sm font-bold text-emerald-600">
+              ES
+            </div>
+            <div>
+              <p class="font-bold text-sm text-slate-950">Elin Sandberg</p>
+              <p class="text-xs text-slate-500 mt-0.5">Grundare · Malmö Digital Byrå</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 10. PRICING SECTION ================= -->
+  <section id="priser" class="py-28 sm:py-36 bg-white">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-20">
+        <span class="badge-chip inline-block rounded-full px-4 py-1.5 text-xs font-semibold mb-5">Enkel prissättning</span>
+        <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold text-slate-950 mb-5 leading-snug">
+          Tydliga priser utan dolda avgifter
+        </h2>
+        <p class="lead-text text-base">
+          Testa fritt i 14 dagar. Byt plan eller avsluta när du vill.
+        </p>
+
+        <!-- Billing toggle -->
+        <div class="mt-11 inline-flex items-center gap-3 p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
+          <button id="btn-billing-monthly" onclick="setBilling('monthly')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-950 transition">Månadsvis</button>
+          <button id="btn-billing-yearly" onclick="setBilling('yearly')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-950 shadow-sm border border-slate-200 transition">Årsvis (Spara 20%)</button>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto items-stretch">
+        
+        <!-- Starter Plan -->
+        <div class="premium-card p-8 sm:p-11 flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-slate-950 text-xl">Starter</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">För frilansare och enskilda säljare.</p>
+            <div class="mt-8 mb-8 flex items-baseline gap-1.5">
+              <span id="price-starter" class="font-display text-4xl sm:text-5xl font-extrabold text-slate-950">232 kr</span>
+              <span class="text-xs text-slate-500 font-medium">/ mån</span>
+            </div>
+            <ul class="space-y-4 text-xs sm:text-sm text-slate-600">
+              <li class="flex items-center gap-3"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> 1 användare</li>
+              <li class="flex items-center gap-3"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> Obegränsat antal möten</li>
+              <li class="flex items-center gap-3"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> Google & Outlook kalendersynk</li>
+              <li class="flex items-center gap-3"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> Automatiska e-postpåminnelser</li>
+            </ul>
+          </div>
+          <button onclick="openOnboarding('Starter')" class="mt-10 block w-full text-center rounded-2xl border border-slate-300 py-3.5 text-xs sm:text-sm font-bold text-slate-800 hover:bg-slate-50 transition cursor-pointer">
+            Starta 14 dagars provperiod
+          </button>
+        </div>
+
+        <!-- Pro Plan (Most Popular) -->
+        <div class="rounded-3xl border-2 border-primary bg-white p-8 sm:p-11 flex flex-col justify-between shadow-2xl relative">
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-primary text-white text-[11px] font-bold px-4 py-1.5 uppercase tracking-wider shadow">
+            Mest populär
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-950 text-xl">Team Pro</h3>
+            <p class="text-xs sm:text-sm text-primary font-bold mt-1">För växande säljorganisationer.</p>
+            <div class="mt-8 mb-8 flex items-baseline gap-1.5">
+              <span id="price-pro" class="font-display text-4xl sm:text-5xl font-extrabold text-slate-950">552 kr</span>
+              <span class="text-xs text-slate-500 font-medium">/ användare & mån</span>
+            </div>
+            <ul class="space-y-4 text-xs sm:text-sm text-slate-700">
+              <li class="flex items-center gap-3"><i data-lucide="check" class="h-4 w-4 text-emerald-600 font-bold"></i> <strong>Allt i Starter, plus:</strong></li>
+              <li class="flex items-center gap-3"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> Round-Robin lead routing</li>
+              <li class="flex items-center gap-3"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> Visuell Kanban Säljpipeline</li>
+              <li class="flex items-center gap-3"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> Automatiska SMS-påminnelser</li>
+              <li class="flex items-center gap-3"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> Tvåvägssynk med HubSpot & Slack</li>
+              <li class="flex items-center gap-3"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> Säljstatistik och konverteringsmätning</li>
+            </ul>
+          </div>
+          <button onclick="openOnboarding('Team Pro')" class="mt-10 block w-full text-center rounded-2xl bg-primary hover:bg-primary-hover text-white py-4 text-xs sm:text-sm font-bold transition shadow-lg cursor-pointer">
+            Testa Team Pro gratis
+          </button>
+        </div>
+
+        <!-- Enterprise Plan -->
+        <div class="premium-card p-8 sm:p-11 flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-slate-950 text-xl">Enterprise</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">För större bolag med höga säkerhetskrav.</p>
+            <div class="mt-8 mb-8 flex items-baseline gap-1.5">
+              <span class="font-display text-4xl sm:text-5xl font-extrabold text-slate-950">Anpassat</span>
+            </div>
+            <ul class="space-y-4 text-xs sm:text-sm text-slate-600">
+              <li class="flex items-center gap-3"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> Obegränsat antal säljare</li>
+              <li class="flex items-center gap-3"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> Single Sign-On (SAML / Okta / Azure)</li>
+              <li class="flex items-center gap-3"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> Skräddarsydd CRM-onboarding</li>
+              <li class="flex items-center gap-3"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> Dedikerad Customer Success Manager</li>
+              <li class="flex items-center gap-3"><i data-lucide="check" class="h-4 w-4 text-emerald-600"></i> 99.9% garanterad SLA</li>
+            </ul>
+          </div>
+          <button onclick="openOnboarding('Enterprise')" class="mt-10 block w-full text-center rounded-2xl border border-slate-300 py-3.5 text-xs sm:text-sm font-bold text-slate-800 hover:bg-slate-50 transition cursor-pointer">
+            Kontakta säljavdelningen
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 11. FAQ ACCORDION ================= -->
+  <section id="faq" class="py-28 sm:py-36 bg-slate-50/70 border-t border-slate-200/90">
+    <div class="max-w-4xl mx-auto px-5 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-950 mb-4 leading-snug">
+          Vanliga frågor och svar
+        </h2>
+        <p class="lead-text text-base">
+          Allt du behöver veta innan du börjar boka möten med MoteFlow.
+        </p>
+      </div>
+
+      <div class="space-y-4" id="faq-accordion">
+        
+        <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+          <button class="faq-btn w-full px-7 py-5 text-left font-bold text-sm sm:text-base text-slate-950 flex items-center justify-between cursor-pointer">
+            <span>Hur snabbt kommer mitt säljteam igång?</span>
+            <i data-lucide="chevron-down" class="h-5 w-5 text-slate-500 transition-transform duration-200"></i>
+          </button>
+          <div class="faq-content px-7 pb-6 text-sm text-slate-600 leading-relaxed hidden">
+            Det tar vanligtvis under 2 minuter att ansluta sin kalender (Google eller Outlook) och ställa in sina tillgängliga tider. Ni kan börja dela era bokningslänkar samma dag.
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+          <button class="faq-btn w-full px-7 py-5 text-left font-bold text-sm sm:text-base text-slate-950 flex items-center justify-between cursor-pointer">
+            <span>Hur förhindrar MoteFlow dubbelbokningar?</span>
+            <i data-lucide="chevron-down" class="h-5 w-5 text-slate-500 transition-transform duration-200"></i>
+          </button>
+          <div class="faq-content px-7 pb-6 text-sm text-slate-600 leading-relaxed hidden">
+            MoteFlow har realtidsavläsning mot er befintliga kalender. Så fort du bokar in ett internt möte eller en privat händelse i din kalender försvinner den tiden automatiskt från din MoteFlow-bokningssida.
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+          <button class="faq-btn w-full px-7 py-5 text-left font-bold text-sm sm:text-base text-slate-950 flex items-center justify-between cursor-pointer">
+            <span>Hur hanteras GDPR och svensk dataintegritet?</span>
+            <i data-lucide="chevron-down" class="h-5 w-5 text-slate-500 transition-transform duration-200"></i>
+          </button>
+          <div class="faq-content px-7 pb-6 text-sm text-slate-600 leading-relaxed hidden">
+            All data lagras inom EU (i enlighet med GDPR). Vi säljer aldrig data vidare och använder kryptering av bankstandard (AES-256 och TLS 1.3) för alla anslutningar.
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+          <button class="faq-btn w-full px-7 py-5 text-left font-bold text-sm sm:text-base text-slate-950 flex items-center justify-between cursor-pointer">
+            <span>Kan vi ansluta plattformen till vårt nuvarande CRM?</span>
+            <i data-lucide="chevron-down" class="h-5 w-5 text-slate-500 transition-transform duration-200"></i>
+          </button>
+          <div class="faq-content px-7 pb-6 text-sm text-slate-600 leading-relaxed hidden">
+            Ja! MoteFlow har färdiga direktkopplingar till HubSpot, Salesforce, Slack och Zapier. När ett möte bokas skapas automatiskt kontakt och affär i ert CRM.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 12. FINAL CONVERSION CTA ================= -->
+  <section class="py-28 sm:py-36 bg-gradient-to-br from-slate-950 via-[#090d1a] to-indigo-950 text-white relative overflow-hidden">
+    <div class="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 text-center relative z-10">
+      <div class="bg-gradient-to-br from-primary to-indigo-600 mx-auto grid h-16 w-16 place-items-center rounded-2xl text-white shadow-xl mb-8">
+        <i data-lucide="calendar-check" class="h-8 w-8"></i>
+      </div>
+      <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight mb-6 leading-snug">
+        Redo att fylla kalendern med kvalificerade möten?
+      </h2>
+      <p class="text-slate-300 max-w-xl mx-auto text-base sm:text-lg mb-12 leading-relaxed">
+        Gör som hundratals nordiska säljare och börja boka möten utan friktion idag.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-5 mb-6">
+        <button onclick="openOnboarding()" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 rounded-2xl bg-primary hover:bg-primary-hover text-white font-bold px-9 py-4 text-base shadow-2xl transition hover:scale-105 cursor-pointer">
+          <span>Starta gratis onboarding nu</span>
+          <i data-lucide="arrow-right" class="h-5 w-5"></i>
+        </button>
+        <a href="app.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-2xl border border-slate-700 bg-slate-900/80 text-slate-200 font-bold px-8 py-4 text-base hover:bg-slate-800 transition">
+          Öppna demon direkt
+        </a>
+      </div>
+      <p class="text-xs text-slate-400">14 dagars provperiod · Ingen installation krävs · Gratis svensk support</p>
+    </div>
+  </section>
+
+  <!-- ================= 13. REDESIGNED MATCHING FOOTER (100% FUNCTIONAL) ================= -->
+  <footer class="bg-[#090d1a] text-slate-400 text-xs py-18 sm:py-20 border-t border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+      
+      <!-- Footer Columns -->
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-10 sm:gap-12 mb-16">
+        
+        <!-- Brand column -->
+        <div class="col-span-2 space-y-5">
+          <div class="flex items-center gap-3 text-white">
+            <div class="bg-gradient-to-br from-primary to-indigo-700 grid h-10 w-10 place-items-center rounded-xl text-white shadow-md">
+              <i data-lucide="calendar-days" class="h-5 w-5"></i>
+            </div>
+            <span class="font-display text-xl font-bold tracking-tight">MoteFlow</span>
+          </div>
+          <p class="text-slate-400 max-w-sm text-sm leading-relaxed">
+            Nordens ledande plattform för mötesbokning, säljpipeline och automatisk lead-routing för snabbväxande B2B-team.
+          </p>
+          <div class="pt-2 flex items-center gap-2.5 text-xs text-slate-300">
+            <span class="inline-block h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+            <span>Alla system operativa (99.99% uptime)</span>
+          </div>
+        </div>
+
+        <!-- Navigation column -->
+        <div>
+          <p class="font-bold text-white text-xs uppercase tracking-wider mb-5">Navigering</p>
+          <ul class="space-y-3.5 text-sm">
+            <li><a href="#funktioner" class="hover:text-white transition">Funktioner</a></li>
+            <li><a href="#sa-fungerar-det" class="hover:text-white transition">Så fungerar det</a></li>
+            <li><a href="#kalkylator" class="hover:text-white transition">ROI-Kalkylator</a></li>
+            <li><a href="#kundcase" class="hover:text-white transition">Kundomdömen</a></li>
+            <li><a href="#priser" class="hover:text-white transition">Priser</a></li>
+            <li><a href="#faq" class="hover:text-white transition">Vanliga frågor</a></li>
+          </ul>
+        </div>
+
+        <!-- Produkt / App column -->
+        <div>
+          <p class="font-bold text-white text-xs uppercase tracking-wider mb-5">Plattformen</p>
+          <ul class="space-y-3.5 text-sm">
+            <li><a href="app.html#overview" class="hover:text-white transition flex items-center gap-2.5"><i data-lucide="layout-dashboard" class="h-4 w-4 text-primary"></i> Översikt</a></li>
+            <li><a href="app.html#leads" class="hover:text-white transition flex items-center gap-2.5"><i data-lucide="users" class="h-4 w-4 text-primary"></i> Leads-databas</a></li>
+            <li><a href="app.html#pipeline" class="hover:text-white transition flex items-center gap-2.5"><i data-lucide="square-kanban" class="h-4 w-4 text-primary"></i> Säljpipeline</a></li>
+            <li><a href="app.html#kalender" class="hover:text-white transition flex items-center gap-2.5"><i data-lucide="calendar-check" class="h-4 w-4 text-primary"></i> Möteskalender</a></li>
+            <li><a href="app.html#statistik" class="hover:text-white transition flex items-center gap-2.5"><i data-lucide="bar-chart-3" class="h-4 w-4 text-primary"></i> Försäljningsstatistik</a></li>
+          </ul>
+        </div>
+
+        <!-- Juridik & Säkerhet -->
+        <div>
+          <p class="font-bold text-white text-xs uppercase tracking-wider mb-5">Juridik & Säkerhet</p>
+          <ul class="space-y-3.5 text-sm">
+            <li><button onclick="openLegalModal('gdpr')" class="hover:text-white transition text-left cursor-pointer">GDPR-efterlevnad</button></li>
+            <li><button onclick="openLegalModal('integritet')" class="hover:text-white transition text-left cursor-pointer">Integritetspolicy</button></li>
+            <li><button onclick="openLegalModal('villkor')" class="hover:text-white transition text-left cursor-pointer">Användarvillkor</button></li>
+            <li><button onclick="openLegalModal('sla')" class="hover:text-white transition text-left cursor-pointer">Säkerhet & SLA</button></li>
+            <li><button onclick="openOnboarding()" class="text-blue-400 hover:text-white font-bold transition text-left cursor-pointer mt-3 block">Starta onboarding →</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Bar: Exact required credit: Made in Skellefteå by Siem -->
+      <div class="border-t border-slate-800/90 pt-10 flex flex-col sm:flex-row items-center justify-between gap-6 text-xs">
+        <p class="text-slate-500">© 2026 MoteFlow AB. Alla rättigheter förbehållna.</p>
+        
+        <!-- PROMINENT AUTHOR BADGE AS REQUESTED -->
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-2.5 rounded-full bg-slate-900 px-5 py-2 text-slate-200 border border-slate-700/90 font-semibold shadow-md">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Made in Skellefteå by Siem 🇸🇪
+          </span>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ================= 14. LEGAL / INFO MODAL (MAKES FOOTER LINKS FULLY FUNCTIONAL) ================= -->
+  <div id="legal-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md hidden">
+    <div class="bg-white rounded-3xl w-full max-w-xl overflow-hidden shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div class="flex items-center gap-3">
+          <div class="h-10 w-10 rounded-xl bg-primary-soft text-primary grid place-items-center">
+            <i data-lucide="shield-check" class="h-5 w-5"></i>
+          </div>
+          <h3 id="legal-modal-title" class="font-display font-bold text-lg text-slate-950">GDPR & Säkerhet</h3>
+        </div>
+        <button onclick="closeLegalModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition cursor-pointer" aria-label="Stäng">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div id="legal-modal-body" class="p-8 text-sm text-slate-600 leading-relaxed max-h-[60vh] overflow-y-auto space-y-4">
+        <!-- Content injected dynamically -->
+      </div>
+      <div class="p-5 border-t border-slate-100 bg-slate-50/80 flex justify-end">
+        <button onclick="closeLegalModal()" class="px-6 py-2.5 rounded-xl bg-slate-950 text-white text-xs font-bold hover:bg-slate-800 transition cursor-pointer">
+          Stäng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 15. SIGN UP ONBOARDING (FULLSCREEN EXPERIENCE — "ÖPPNA HELA") ================= -->
+  <div id="onboarding-modal" class="fixed inset-0 z-50 bg-[#f8fafc] overflow-y-auto flex flex-col hidden min-h-screen">
+    
+    <!-- Top Onboarding Navigation Bar -->
+    <header class="w-full bg-white border-b border-slate-200/90 py-4 px-6 sm:px-12 flex items-center justify-between sticky top-0 z-20 shadow-xs">
+      <div class="flex items-center gap-4">
+        <div class="bg-gradient-to-br from-primary to-indigo-700 grid h-10 w-10 place-items-center rounded-xl text-white shadow-md">
+          <i data-lucide="calendar-days" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <span class="font-display font-bold text-base text-slate-950 block leading-tight">MoteFlow Onboarding</span>
+          <span class="text-xs text-slate-500">Konfigurera ditt team på under 2 minuter</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <!-- Step indicator badge -->
+        <span id="onboarding-step-label" class="text-xs font-bold px-4 py-1.5 rounded-full bg-primary-soft text-primary border border-primary/20">
+          Steg 1 av 4
+        </span>
+
+        <!-- Close / Exit button -->
+        <button onclick="closeOnboarding()" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl transition cursor-pointer" aria-label="Avbryt och stäng">
+          <span>Stäng</span>
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Linear Progress Bar -->
+    <div class="h-1.5 bg-slate-100 w-full overflow-hidden">
+      <div id="onboarding-progress-bar" class="h-full bg-primary transition-all duration-300" style="width: 25%"></div>
+    </div>
+
+    <!-- Main Fullscreen Content Container with Generous Padding -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-5 sm:px-8 py-10 sm:py-16 flex flex-col justify-center">
+      <div class="bg-white rounded-3xl p-8 sm:p-14 border border-slate-200 shadow-xl space-y-9">
+        
+        <!-- STEP 1: Basic Account Info -->
+        <div id="onboarding-step-1" class="onboarding-step space-y-8">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-primary">Steg 1: Grunduppgifter</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-950 mt-2 mb-2">Skapa din säljprofil</h2>
+            <p class="text-sm text-slate-500 leading-relaxed">Fyll i dina grunduppgifter för att sätta upp din personliga möteslänk och teamets arbetsyta.</p>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-6">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">Ditt fullständiga namn *</label>
+              <input type="text" id="ob-name" value="Erik Svensson" placeholder="T.ex. Johan Berg" class="h-13 w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-4 text-sm font-medium outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15 transition"/>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">Arbetsmejl *</label>
+              <input type="email" id="ob-email" value="erik@nordicsales.se" placeholder="namn@foretag.se" class="h-13 w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-4 text-sm font-medium outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15 transition"/>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">Företagsnamn *</label>
+              <input type="text" id="ob-company" value="Nordic Sales AB" placeholder="Företag AB" class="h-13 w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-4 text-sm font-medium outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15 transition"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Team Size (Fråga 1) -->
+        <div id="onboarding-step-2" class="onboarding-step space-y-8 hidden">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-primary">Steg 2: Teamkonfiguration</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-950 mt-2 mb-2">Hur många säljare är ni i teamet?</h2>
+            <p class="text-sm text-slate-500 leading-relaxed">Vi konfigurerar era kalendrar och anpassar lead-routingen automatiskt.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5" id="team-size-options">
+            <div class="option-card-ui p-6" onclick="selectOption(this, 'team_size', '1')">
+              <span class="text-3xl mb-3 block">👤</span>
+              <p class="font-bold text-base text-slate-900 mb-1">Bara jag</p>
+              <p class="text-xs text-slate-500 leading-relaxed">Enskild säljare, konsult eller solo-grundare</p>
+            </div>
+
+            <div class="option-card-ui selected p-6" onclick="selectOption(this, 'team_size', '2-5')">
+              <span class="text-3xl mb-3 block">👥</span>
+              <p class="font-bold text-base text-slate-900 mb-1">2 – 5 säljare</p>
+              <p class="text-xs text-slate-500 leading-relaxed">Växande team med delad kalender (Vanligast)</p>
+            </div>
+
+            <div class="option-card-ui p-6" onclick="selectOption(this, 'team_size', '6-15')">
+              <span class="text-3xl mb-3 block">🏢</span>
+              <p class="font-bold text-base text-slate-900 mb-1">6 – 15 säljare</p>
+              <p class="text-xs text-slate-500 leading-relaxed">Etablerad säljorganisation med Round-Robin</p>
+            </div>
+
+            <div class="option-card-ui p-6" onclick="selectOption(this, 'team_size', '16+')">
+              <span class="text-3xl mb-3 block">🚀</span>
+              <p class="font-bold text-base text-slate-900 mb-1">16+ säljare</p>
+              <p class="text-xs text-slate-500 leading-relaxed">Stort säljteam med avancerade behörigheter</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Goals & Challenges (Fråga 2) -->
+        <div id="onboarding-step-3" class="onboarding-step space-y-8 hidden">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-primary">Steg 3: Fokusområde</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-950 mt-2 mb-2">Vad är ert främsta mål med MoteFlow?</h2>
+            <p class="text-sm text-slate-500 leading-relaxed">Välj vad ni vill uppnå så skräddarsyr vi er dashboard.</p>
+          </div>
+
+          <div class="space-y-4" id="goal-options">
+            <div class="option-card-ui selected p-6 flex items-center gap-5" onclick="selectOption(this, 'goal', 'admin')">
+              <div class="h-13 w-13 rounded-2xl bg-primary-soft text-primary grid place-items-center shrink-0">
+                <i data-lucide="clock" class="h-6 w-6"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-bold text-sm sm:text-base text-slate-900 mb-1">Spara tid & minska mejlpingis</p>
+                <p class="text-xs text-slate-500 leading-relaxed">Låt prospekts boka direkt via smarta länkar och spara timmar varje vecka</p>
+              </div>
+            </div>
+
+            <div class="option-card-ui p-6 flex items-center gap-5" onclick="selectOption(this, 'goal', 'noshow')">
+              <div class="h-13 w-13 rounded-2xl bg-emerald-50 text-emerald-600 grid place-items-center shrink-0">
+                <i data-lucide="bell" class="h-6 w-6"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-bold text-sm sm:text-base text-slate-900 mb-1">Minska no-shows med automatiska SMS</p>
+                <p class="text-xs text-slate-500 leading-relaxed">Öka närvaron på möten från 70% till över 94% med smarta påminnelser</p>
+              </div>
+            </div>
+
+            <div class="option-card-ui p-6 flex items-center gap-5" onclick="selectOption(this, 'goal', 'routing')">
+              <div class="h-13 w-13 rounded-2xl bg-amber-50 text-amber-600 grid place-items-center shrink-0">
+                <i data-lucide="users" class="h-6 w-6"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-bold text-sm sm:text-base text-slate-900 mb-1">Fördela inkommande leads rättvist (Round-Robin)</p>
+                <p class="text-xs text-slate-500 leading-relaxed">Automatisk fördelning till nästa lediga säljare så inga heta leads svalnar</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: Choose Personal Booking URL (Fråga 3) -->
+        <div id="onboarding-step-4" class="onboarding-step space-y-8 hidden">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-primary">Steg 4: Aktivering</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-950 mt-2 mb-2">Aktivera din personliga bokningslänk</h2>
+            <p class="text-sm text-slate-500 leading-relaxed">Denna länk delar du i mejl, signaturer eller på LinkedIn för direktbokning.</p>
+          </div>
+
+          <div class="p-7 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-4">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Din permanenta bokningslänk:</label>
+            <div class="flex items-center rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 transition">
+              <span class="text-sm text-slate-400 font-mono select-none">moteflow.se/boka/</span>
+              <input type="text" id="ob-slug" value="erik-svensson" class="flex-1 text-sm font-bold text-primary font-mono outline-none pl-1"/>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-semibold text-emerald-600">
+              <i data-lucide="check-circle-2" class="h-4 w-4"></i>
+              <span>Länken är ledig och aktiveras i samband med registreringen</span>
+            </div>
+          </div>
+
+          <!-- Calendar provider selection -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-3.5">Välj din primära kalender:</label>
+            <div class="grid grid-cols-2 gap-4" id="calendar-provider-options">
+              <div class="option-card-ui selected p-5 flex items-center gap-3.5 text-sm font-bold text-slate-900" onclick="selectOption(this, 'cal', 'google')">
+                <i data-lucide="calendar" class="h-5 w-5 text-primary"></i> Google Workspace
+              </div>
+              <div class="option-card-ui p-5 flex items-center gap-3.5 text-sm font-bold text-slate-900" onclick="selectOption(this, 'cal', 'outlook')">
+                <i data-lucide="mail" class="h-5 w-5 text-blue-600"></i> Microsoft 365 / Outlook
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Buttons inside Main Card -->
+        <div class="pt-6 border-t border-slate-100 flex items-center justify-between">
+          <button id="ob-btn-back" onclick="prevOnboardingStep()" class="rounded-xl px-5 py-3 text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition hidden cursor-pointer">
+            ← Tillbaka
+          </button>
+          <div class="ml-auto flex items-center gap-4">
+            <button id="ob-btn-next" onclick="nextOnboardingStep()" class="inline-flex items-center gap-2.5 rounded-2xl bg-primary hover:bg-primary-hover text-white px-8 py-3.5 text-sm font-bold transition shadow-lg hover:shadow-xl cursor-pointer">
+              <span>Fortsätt</span>
+              <i data-lucide="arrow-right" class="h-4 w-4"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    // Smooth scroll helper
+    function scrollToDemo() {
+      document.getElementById('interactive-demo-widget').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Hero Slot Selection
+    let selectedSlot = '14:00';
+    function selectHeroSlot(time) {
+      selectedSlot = time;
+      document.querySelectorAll('.hero-slot-btn').forEach(btn => {
+        btn.className = 'hero-slot-btn py-3 px-3 text-xs font-medium rounded-xl border border-slate-200 hover:border-primary hover:text-primary transition bg-slate-50/50';
+      });
+      event.target.className = 'hero-slot-btn py-3 px-3 text-xs font-bold rounded-xl border-2 border-primary bg-primary text-white shadow-md';
+      document.getElementById('hero-slot-selected-label').textContent = `Vald tid: Idag kl ${time}`;
+    }
+
+    function confirmHeroBooking() {
+      if (window.confetti) {
+        confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
+      }
+      alert(`🎉 Bokning bekräftad för idag kl ${selectedSlot}!\n\nEn mötesinbjudan med Google Meet-länk har skapats. Klicka på "Öppna full app" för att se mötet i kalendern.`);
+    }
+
+    // ROI Calculator Logic
+    const spInput = document.getElementById('calc-salespeople');
+    const meetInput = document.getElementById('calc-meetings');
+    const dealInput = document.getElementById('calc-deal');
+
+    function updateCalculator() {
+      const sp = parseInt(spInput.value);
+      const meet = parseInt(meetInput.value);
+      const deal = parseInt(dealInput.value);
+
+      document.getElementById('calc-salespeople-val').textContent = `${sp} säljare`;
+      document.getElementById('calc-meetings-val').textContent = `${meet} möten`;
+      document.getElementById('calc-deal-val').textContent = new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', maximumFractionDigits: 0 }).format(deal);
+
+      // Calculations:
+      const savedHours = sp * 3;
+      const extraDealsMonth = (sp * meet * 4 * 0.15) * 0.2;
+      const extraRevenue = Math.round(extraDealsMonth * deal);
+
+      document.getElementById('calc-result-hours').textContent = `${savedHours} tim`;
+      document.getElementById('calc-result-revenue').textContent = `+${new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', maximumFractionDigits: 0 }).format(extraRevenue)}`;
+    }
+
+    spInput?.addEventListener('input', updateCalculator);
+    meetInput?.addEventListener('input', updateCalculator);
+    dealInput?.addEventListener('input', updateCalculator);
+
+    // Pricing toggle (monthly vs yearly -20%)
+    let currentBilling = 'yearly';
+    function setBilling(mode) {
+      currentBilling = mode;
+      const mBtn = document.getElementById('btn-billing-monthly');
+      const yBtn = document.getElementById('btn-billing-yearly');
+      const pStarter = document.getElementById('price-starter');
+      const pPro = document.getElementById('price-pro');
+
+      if (mode === 'yearly') {
+        yBtn.className = 'px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-950 shadow-sm border border-slate-200 transition';
+        mBtn.className = 'px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-950 transition';
+        pStarter.textContent = '232 kr';
+        pPro.textContent = '552 kr';
+      } else {
+        mBtn.className = 'px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-950 shadow-sm border border-slate-200 transition';
+        yBtn.className = 'px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-950 transition';
+        pStarter.textContent = '290 kr';
+        pPro.textContent = '690 kr';
+      }
+    }
+
+    // FAQ Accordion
+    document.querySelectorAll('.faq-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const content = btn.nextElementSibling;
+        const icon = btn.querySelector('i');
+        const isOpen = !content.classList.contains('hidden');
+
+        document.querySelectorAll('.faq-content').forEach(c => c.classList.add('hidden'));
+        document.querySelectorAll('.faq-btn i').forEach(i => i.style.transform = 'rotate(0deg)');
+
+        if (!isOpen) {
+          content.classList.remove('hidden');
+          icon.style.transform = 'rotate(180deg)';
+        }
+      });
+    });
+
+    // ================= LEGAL MODAL HELPER (MAKES FOOTER FUNCTIONAL) =================
+    const legalContents = {
+      gdpr: {
+        title: 'GDPR-efterlevnad & Dataskydd',
+        html: `
+          <p>MoteFlow uppfyller alla krav enligt EU:s allmänna dataskyddsförordning (GDPR). All kunddata lagras uteslutande på ISO 27001-certifierade datacenter inom EU/EES.</p>
+          <p><strong>Dina rättigheter:</strong> Du kan när som helst begära ett utdrag av lagrad data, kräva rättelse eller begära att all information raderas permanent med omedelbar verkan.</p>
+          <p><strong>Databehandlingsavtal (DPA):</strong> Ingås automatiskt med alla företagskunder vid kontoskapande.</p>
+        `
+      },
+      integritet: {
+        title: 'Integritetspolicy',
+        html: `
+          <p>Vi på MoteFlow värnar om din och dina kunders personliga integritet. Vi samlar endast in uppgifter som krävs för att schemalägga och synka möten.</p>
+          <p>Vi säljer eller delar <strong>aldrig</strong> din eller dina kunders data till tredje part eller annonsnätverk.</p>
+          <p>Alla kalenderkopplingar krypteras via TLS 1.3 vid överföring och AES-256 i vila.</p>
+        `
+      },
+      villkor: {
+        title: 'Användarvillkor',
+        html: `
+          <p>Dessa användarvillkor reglerar din användning av MoteFlows mötesbokningsplattform och tillhörande integrationer.</p>
+          <p><strong>Provperiod:</strong> Nya konton har 14 dagars kostnadsfri provperiod utan bindningstid.</p>
+          <p><strong>Uppsägning:</strong> Du kan säga upp ditt abonnemang när som helst direkt i plattformens inställningar.</p>
+        `
+      },
+      sla: {
+        title: 'Säkerhet & Service Level Agreement (SLA)',
+        html: `
+          <p>MoteFlow garanterar 99.9% driftsäkerhet (uptime) för alla betalande organisationer.</p>
+          <p><strong>Säkerhetsrutiner:</strong> Regelbundna penetrationstester, automatiserad backup var 4:e timme samt tvåfaktorsautentisering (2FA) för alla användare.</p>
+          <p><strong>Support:</strong> Svensktalande support med garanterad svarstid inom 2 timmar under helgfria vardagar.</p>
+        `
+      }
+    };
+
+    function openLegalModal(type) {
+      const data = legalContents[type] || legalContents.gdpr;
+      document.getElementById('legal-modal-title').textContent = data.title;
+      document.getElementById('legal-modal-body').innerHTML = data.html;
+      document.getElementById('legal-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeLegalModal() {
+      document.getElementById('legal-modal').classList.add('hidden');
+    }
+
+    // Close on Escape key
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLegalModal();
+        closeOnboarding();
+      }
+    });
+
+    // ================= ONBOARDING FLOW LOGIC (FULLSCREEN) =================
+    let currentOnboardingStep = 1;
+    const totalOnboardingSteps = 4;
+    const onboardingData = {
+      name: 'Erik Svensson',
+      email: 'erik@nordicsales.se',
+      company: 'Nordic Sales AB',
+      teamSize: '2-5',
+      goal: 'admin',
+      slug: 'erik-svensson',
+      calendar: 'google'
+    };
+
+    function openOnboarding(planName = 'Team Pro') {
+      const modal = document.getElementById('onboarding-modal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden'; // prevent background scrolling
+      currentOnboardingStep = 1;
+      renderOnboardingStep();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeOnboarding() {
+      document.getElementById('onboarding-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function renderOnboardingStep() {
+      // Hide all steps
+      for (let i = 1; i <= totalOnboardingSteps; i++) {
+        const el = document.getElementById(`onboarding-step-${i}`);
+        if (el) el.classList.add('hidden');
+      }
+
+      // Show current step
+      const currentEl = document.getElementById(`onboarding-step-${currentOnboardingStep}`);
+      if (currentEl) currentEl.classList.remove('hidden');
+
+      // Update progress bar & label
+      const pct = (currentOnboardingStep / totalOnboardingSteps) * 100;
+      document.getElementById('onboarding-progress-bar').style.width = `${pct}%`;
+      document.getElementById('onboarding-step-label').textContent = `Steg ${currentOnboardingStep} av ${totalOnboardingSteps}`;
+
+      // Back button visibility
+      const backBtn = document.getElementById('ob-btn-back');
+      if (currentOnboardingStep > 1) {
+        backBtn.classList.remove('hidden');
+      } else {
+        backBtn.classList.add('hidden');
+      }
+
+      // Next button text
+      const nextBtn = document.getElementById('ob-btn-next');
+      if (currentOnboardingStep === totalOnboardingSteps) {
+        nextBtn.innerHTML = `<span>Slutför & öppna arbetsyta</span> <i data-lucide="check" class="h-4 w-4"></i>`;
+      } else {
+        nextBtn.innerHTML = `<span>Fortsätt</span> <i data-lucide="arrow-right" class="h-4 w-4"></i>`;
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function nextOnboardingStep() {
+      // Capture inputs per step
+      if (currentOnboardingStep === 1) {
+        const nameVal = document.getElementById('ob-name').value.trim();
+        const emailVal = document.getElementById('ob-email').value.trim();
+        const compVal = document.getElementById('ob-company').value.trim();
+        if (!nameVal || !emailVal) {
+          alert('Vänligen fyll i ditt namn och e-postadress.');
+          return;
+        }
+        onboardingData.name = nameVal;
+        onboardingData.email = emailVal;
+        onboardingData.company = compVal || 'Företag';
+        // Auto generate slug
+        const slug = nameVal.toLowerCase().replace(/å|ä/g, 'a').replace(/ö/g, 'o').replace(/[^a-z0-9]/g, '-');
+        document.getElementById('ob-slug').value = slug;
+      }
+
+      if (currentOnboardingStep === 4) {
+        onboardingData.slug = document.getElementById('ob-slug').value.trim();
+        finishOnboarding();
+        return;
+      }
+
+      currentOnboardingStep++;
+      renderOnboardingStep();
+    }
+
+    function prevOnboardingStep() {
+      if (currentOnboardingStep > 1) {
+        currentOnboardingStep--;
+        renderOnboardingStep();
+      }
+    }
+
+    function selectOption(element, category, val) {
+      const parent = element.parentElement;
+      parent.querySelectorAll('.option-card-ui').forEach(card => {
+        card.classList.remove('selected');
+      });
+      element.classList.add('selected');
+
+      if (category === 'team_size') onboardingData.teamSize = val;
+      if (category === 'goal') onboardingData.goal = val;
+      if (category === 'cal') onboardingData.calendar = val;
+    }
+
+    function finishOnboarding() {
+      // Trigger celebratory confetti
+      if (window.confetti) {
+        confetti({ particleCount: 120, spread: 85, origin: { y: 0.6 } });
+      }
+
+      // Save new user profile to localStorage for app.html
+      const profileToSave = {
+        name: onboardingData.name,
+        email: onboardingData.email,
+        company: onboardingData.company,
+        timezone: 'Europe/Stockholm',
+        role: 'Säljchef'
+      };
+      localStorage.setItem('moteflow_profile', JSON.stringify(profileToSave));
+
+      // Show success in modal then redirect
+      const currentEl = document.getElementById(`onboarding-step-4`);
+      currentEl.innerHTML = `
+        <div class="py-12 text-center space-y-6">
+          <div class="bg-gradient-to-br from-primary to-indigo-700 mx-auto grid h-18 w-18 place-items-center rounded-3xl text-white shadow-xl">
+            <i data-lucide="check" class="h-10 w-10"></i>
+          </div>
+          <h2 class="font-display text-3xl font-extrabold text-slate-950">Välkommen till MoteFlow!</h2>
+          <p class="text-base text-slate-600 max-w-md mx-auto leading-relaxed">
+            Ditt konto för <strong>${onboardingData.company}</strong> är skapat och din personliga bokningslänk <strong>moteflow.se/boka/${onboardingData.slug}</strong> är redo.
+          </p>
+          <div class="pt-4">
+            <a href="app.html" class="inline-flex items-center gap-2.5 rounded-2xl bg-primary hover:bg-primary-hover text-white font-bold px-9 py-4 text-base shadow-xl transition hover:scale-105">
+              <span>Öppna din arbetsyta nu</span>
+              <i data-lucide="arrow-right" class="h-5 w-5"></i>
+            </a>
+          </div>
+        </div>
+      `;
+      document.getElementById('ob-btn-back').classList.add('hidden');
+      document.getElementById('ob-btn-next').classList.add('hidden');
+      if (window.lucide) lucide.createIcons();
+
+      setTimeout(() => {
+        window.location.href = 'app.html';
+      }, 2000);
+    }
+
+    // Initialize Lucide icons on load
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

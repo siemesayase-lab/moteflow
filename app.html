@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Översikt - MoteFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Chart.js for data visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Custom adjustments to complement styles.css */
+    body {
+      font-family: Geist, system-ui, -apple-system, sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+    }
+    .font-display {
+      font-family: 'Plus Jakarta Sans', Geist, sans-serif;
+    }
+    .tab-active {
+      background-color: var(--sidebar-accent) !important;
+      color: var(--sidebar-accent-foreground) !important;
+      font-weight: 600;
+    }
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+    }
+    /* Drag & drop visual cues */
+    .drag-over {
+      background-color: var(--primary-soft) !important;
+      border-color: var(--primary) !important;
+    }
+    /* Switch toggle */
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+    }
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1;
+      transition: .2s cubic-bezier(0.16, 1, 0.32, 1);
+      border-radius: 9999px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 2px;
+      bottom: 2px;
+      background-color: white;
+      transition: .2s cubic-bezier(0.16, 1, 0.32, 1);
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+    input:checked + .slider {
+      background-color: var(--primary);
+    }
+    input:checked + .slider:before {
+      transform: translateX(16px);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+  <div class="flex min-h-screen w-full">
+    
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sticky top-0 z-40 hidden h-screen w-64 shrink-0 border-r bg-sidebar lg:block transition-all">
+      <div class="flex h-full flex-col">
+        <!-- Brand logo -->
+        <div class="flex h-16 items-center gap-2.5 px-5">
+          <div class="bg-brand grid h-8 w-8 place-items-center rounded-lg text-primary-foreground shadow-lift">
+            <i data-lucide="calendar-days" class="h-4 w-4 text-white"></i>
+          </div>
+          <span class="font-display text-[17px] font-bold tracking-tight text-foreground">MoteFlow</span>
+        </div>
+
+        <!-- Navigation items -->
+        <nav class="flex-1 space-y-0.5 px-3 py-2">
+          <p class="px-3 pb-2 pt-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Arbetsyta</p>
+          
+          <a href="index.html" class="group flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/50 mb-1 border border-border/60"><i data-lucide="arrow-left" class="h-3.5 w-3.5"></i> Tillbaka till webbplatsen</a><a href="#overview" data-nav="overview" class="nav-item group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors text-sidebar-foreground hover:bg-sidebar-accent/60 tab-active">
+            <i data-lucide="layout-dashboard" class="h-4 w-4 text-primary"></i>
+            <span>Översikt</span>
+          </a>
+
+          <a href="#leads" data-nav="leads" class="nav-item group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors text-sidebar-foreground hover:bg-sidebar-accent/60">
+            <i data-lucide="users" class="h-4 w-4 text-muted-foreground group-hover:text-foreground"></i>
+            <span>Leads</span>
+            <span id="sidebar-leads-count" class="ml-auto rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-muted-foreground">18</span>
+          </a>
+
+          <a href="#pipeline" data-nav="pipeline" class="nav-item group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors text-sidebar-foreground hover:bg-sidebar-accent/60">
+            <i data-lucide="square-kanban" class="h-4 w-4 text-muted-foreground group-hover:text-foreground"></i>
+            <span>Säljpipeline</span>
+          </a>
+
+          <a href="#aktiviteter" data-nav="aktiviteter" class="nav-item group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors text-sidebar-foreground hover:bg-sidebar-accent/60">
+            <i data-lucide="activity" class="h-4 w-4 text-muted-foreground group-hover:text-foreground"></i>
+            <span>Aktiviteter</span>
+          </a>
+
+          <a href="#kalender" data-nav="kalender" class="nav-item group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors text-sidebar-foreground hover:bg-sidebar-accent/60">
+            <i data-lucide="calendar-check" class="h-4 w-4 text-muted-foreground group-hover:text-foreground"></i>
+            <span>Kalender</span>
+            <span class="ml-auto rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">Idag</span>
+          </a>
+
+          <a href="#statistik" data-nav="statistik" class="nav-item group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors text-sidebar-foreground hover:bg-sidebar-accent/60">
+            <i data-lucide="bar-chart-3" class="h-4 w-4 text-muted-foreground group-hover:text-foreground"></i>
+            <span>Statistik</span>
+          </a>
+
+          <a href="#installningar" data-nav="installningar" class="nav-item group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors text-sidebar-foreground hover:bg-sidebar-accent/60">
+            <i data-lucide="settings" class="h-4 w-4 text-muted-foreground group-hover:text-foreground"></i>
+            <span>Inställningar</span>
+          </a>
+        </nav>
+
+        <!-- Quick booking link button (Clean replacement for Pro banner) -->
+        <div class="m-3 rounded-xl border bg-card p-3 shadow-card">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 text-xs font-semibold text-foreground">
+              <i data-lucide="link-2" class="h-3.5 w-3.5 text-primary"></i>
+              <span>Din bokningslänk</span>
+            </div>
+            <span class="rounded bg-success-soft px-1.5 py-0.5 text-[10px] font-semibold text-success">Aktiv</span>
+          </div>
+          <p class="mt-1 text-xs text-muted-foreground truncate">moteflow.se/boka/erik</p>
+          <button id="btn-copy-sidebar-link" class="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground transition hover:bg-muted">
+            <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+            <span>Kopiera länk</span>
+          </button>
+        </div>
+
+        <!-- User profile in sidebar footer -->
+        <div class="border-t px-5 py-4 space-y-2">
+          <div class="flex items-center gap-3">
+            <div class="grid h-8 w-8 place-items-center rounded-full bg-primary-soft text-xs font-semibold text-primary">ES</div>
+            <div class="min-w-0 text-sm">
+              <p id="profile-name-sidebar" class="truncate font-medium">Erik Svensson</p>
+              <p id="profile-role-sidebar" class="truncate text-xs text-muted-foreground">Säljchef · Nordic Sales AB</p>
+            </div>
+          </div>
+          <div class="text-[11px] font-medium text-muted-foreground flex items-center gap-1.5 pt-1">
+            <span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+            <span>Made in Skellefteå by Siem 🇸🇪</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MOBILE SIDEBAR OVERLAY -->
+    <div id="mobile-sidebar-backdrop" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm lg:hidden hidden">
+      <div id="mobile-sidebar" class="h-full w-64 bg-sidebar p-0 shadow-2xl flex flex-col">
+        <div class="flex h-16 items-center justify-between px-5 border-b">
+          <div class="flex items-center gap-2.5">
+            <div class="bg-brand grid h-8 w-8 place-items-center rounded-lg text-primary-foreground shadow-lift">
+              <i data-lucide="calendar-days" class="h-4 w-4 text-white"></i>
+            </div>
+            <span class="font-display text-[17px] font-bold tracking-tight text-foreground">MoteFlow</span>
+          </div>
+          <button id="btn-close-mobile-menu" class="p-1 rounded-md text-muted-foreground hover:bg-muted">
+            <i data-lucide="x" class="h-5 w-5"></i>
+          </button>
+        </div>
+        <nav class="flex-1 space-y-1 p-3">
+          <a href="#overview" class="mobile-nav-item flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent">
+            <i data-lucide="layout-dashboard" class="h-4 w-4 text-primary"></i> Översikt
+          </a>
+          <a href="#leads" class="mobile-nav-item flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent">
+            <i data-lucide="users" class="h-4 w-4"></i> Leads
+          </a>
+          <a href="#pipeline" class="mobile-nav-item flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent">
+            <i data-lucide="square-kanban" class="h-4 w-4"></i> Säljpipeline
+          </a>
+          <a href="#aktiviteter" class="mobile-nav-item flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent">
+            <i data-lucide="activity" class="h-4 w-4"></i> Aktiviteter
+          </a>
+          <a href="#kalender" class="mobile-nav-item flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent">
+            <i data-lucide="calendar-check" class="h-4 w-4"></i> Kalender
+          </a>
+          <a href="#statistik" class="mobile-nav-item flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent">
+            <i data-lucide="bar-chart-3" class="h-4 w-4"></i> Statistik
+          </a>
+          <a href="#installningar" class="mobile-nav-item flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent">
+            <i data-lucide="settings" class="h-4 w-4"></i> Inställningar
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex flex-1 flex-col min-w-0">
+      
+      <!-- TOP STICKY HEADER -->
+      <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur md:px-8">
+        <!-- Mobile hamburger menu button -->
+        <button id="btn-open-mobile-menu" class="rounded-md p-2 hover:bg-muted lg:hidden" aria-label="Öppna meny">
+          <i data-lucide="menu" class="h-5 w-5"></i>
+        </button>
+
+        <!-- Global search input with Command Palette trigger -->
+        <div class="relative max-w-md flex-1 cursor-pointer" id="search-trigger">
+          <i data-lucide="search" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"></i>
+          <input id="global-search-input" readonly placeholder="Sök leads, företag, möten..." class="h-9 w-full rounded-lg border bg-surface pl-9 pr-12 text-sm outline-none transition focus:border-primary focus:bg-card focus:ring-2 focus:ring-primary/15 cursor-pointer"/>
+          <kbd class="absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border bg-card px-1.5 text-[10px] text-muted-foreground sm:block font-mono">⌘K</kbd>
+        </div>
+
+        <div class="ml-auto flex items-center gap-2">
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button id="btn-notifications" class="relative rounded-lg p-2 hover:bg-muted" aria-label="Notiser">
+              <i data-lucide="bell" class="h-4 w-4"></i>
+              <span id="notif-badge" class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background"></span>
+            </button>
+            
+            <!-- Notifications Dropdown -->
+            <div id="notifications-menu" class="absolute right-0 mt-2 w-80 rounded-xl border bg-card p-3 shadow-lift hidden z-50">
+              <div class="flex items-center justify-between border-b pb-2 mb-2">
+                <span class="text-sm font-semibold">Notiser</span>
+                <button id="btn-clear-notifications" class="text-xs text-primary hover:underline">Markera lästa</button>
+              </div>
+              <div id="notifications-list" class="space-y-2 text-xs">
+                <!-- Injected dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- BOKA MÖTE BUTTON (Primary CTA) -->
+          <button id="btn-open-booking-modal" class="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring bg-primary text-primary-foreground shadow hover:bg-primary/90 h-8 rounded-md px-3 text-xs">
+            <i data-lucide="plus" class="h-4 w-4"></i>
+            <span class="hidden sm:inline">Boka möte</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- PAGE VIEWS CONTAINER -->
+      <main id="app-content" class="flex-1 px-4 py-6 md:px-8 md:py-8">
+        
+        <!-- ================= VIEW 1: ÖVERSIKT ================= -->
+        <section id="view-overview" class="view-panel">
+          <div class="mx-auto max-w-7xl">
+            <!-- Header greeting -->
+            <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 class="text-2xl font-bold text-foreground md:text-[28px]">God morgon, Erik 👋</h1>
+                <p id="overview-subtitle" class="mt-1 text-sm text-muted-foreground">Torsdag 22 oktober · Du har 4 möten och 6 uppgifter idag.</p>
+              </div>
+            </div>
+
+            <!-- 4 Stat Cards -->
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <!-- Card 1: Bokade möten -->
+              <div class="card-surface p-5 transition hover:shadow-lift">
+                <div class="flex items-center justify-between">
+                  <p class="text-sm font-medium text-muted-foreground">Bokade möten</p>
+                  <div class="grid h-8 w-8 place-items-center rounded-lg bg-primary-soft text-primary">
+                    <i data-lucide="calendar-check" class="h-4 w-4"></i>
+                  </div>
+                </div>
+                <p id="kpi-booked" class="mt-3 font-display text-[28px] font-bold tracking-tight">34</p>
+                <div class="mt-1 flex items-center gap-1.5 text-xs">
+                  <span class="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 font-semibold bg-success-soft text-success">
+                    <i data-lucide="arrow-up-right" class="h-3 w-3"></i>12,4%
+                  </span>
+                  <span class="text-muted-foreground">mot förra månaden</span>
+                </div>
+              </div>
+
+              <!-- Card 2: Nya leads -->
+              <div class="card-surface p-5 transition hover:shadow-lift">
+                <div class="flex items-center justify-between">
+                  <p class="text-sm font-medium text-muted-foreground">Nya leads</p>
+                  <div class="grid h-8 w-8 place-items-center rounded-lg bg-primary-soft text-primary">
+                    <i data-lucide="users" class="h-4 w-4"></i>
+                  </div>
+                </div>
+                <p id="kpi-leads" class="mt-3 font-display text-[28px] font-bold tracking-tight">128</p>
+                <div class="mt-1 flex items-center gap-1.5 text-xs">
+                  <span class="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 font-semibold bg-success-soft text-success">
+                    <i data-lucide="arrow-up-right" class="h-3 w-3"></i>8,1%
+                  </span>
+                  <span class="text-muted-foreground">mot förra månaden</span>
+                </div>
+              </div>
+
+              <!-- Card 3: Intäkt -->
+              <div class="card-surface p-5 transition hover:shadow-lift">
+                <div class="flex items-center justify-between">
+                  <p class="text-sm font-medium text-muted-foreground">Intäkt (okt)</p>
+                  <div class="grid h-8 w-8 place-items-center rounded-lg bg-primary-soft text-primary">
+                    <i data-lucide="wallet" class="h-4 w-4"></i>
+                  </div>
+                </div>
+                <p id="kpi-revenue" class="mt-3 font-display text-[28px] font-bold tracking-tight">742 tkr</p>
+                <div class="mt-1 flex items-center gap-1.5 text-xs">
+                  <span class="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 font-semibold bg-success-soft text-success">
+                    <i data-lucide="arrow-up-right" class="h-3 w-3"></i>23,6%
+                  </span>
+                  <span class="text-muted-foreground">mot förra månaden</span>
+                </div>
+              </div>
+
+              <!-- Card 4: Konvertering -->
+              <div class="card-surface p-5 transition hover:shadow-lift">
+                <div class="flex items-center justify-between">
+                  <p class="text-sm font-medium text-muted-foreground">Konvertering</p>
+                  <div class="grid h-8 w-8 place-items-center rounded-lg bg-primary-soft text-primary">
+                    <i data-lucide="trending-up" class="h-4 w-4"></i>
+                  </div>
+                </div>
+                <p id="kpi-conversion" class="mt-3 font-display text-[28px] font-bold tracking-tight">18,2%</p>
+                <div class="mt-1 flex items-center gap-1.5 text-xs">
+                  <span class="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 font-semibold bg-danger-soft text-destructive">
+                    <i data-lucide="arrow-down-right" class="h-3 w-3"></i>1,3%
+                  </span>
+                  <span class="text-muted-foreground">mot förra månaden</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Middle Section: Chart & Upcoming Meetings -->
+            <div class="mt-6 grid gap-6 xl:grid-cols-3">
+              <!-- Revenue vs Target Chart -->
+              <section class="card-surface xl:col-span-2">
+                <div class="flex items-center justify-between border-b px-5 py-4">
+                  <h2 class="text-[15px] font-semibold">Intäkter vs mål</h2>
+                  <span class="text-xs text-muted-foreground">Senaste 6 mån · tkr</span>
+                </div>
+                <div class="p-5">
+                  <div class="h-72 w-full">
+                    <canvas id="overview-revenue-chart"></canvas>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Upcoming Meetings list -->
+              <section class="card-surface">
+                <div class="flex items-center justify-between border-b px-5 py-4">
+                  <h2 class="text-[15px] font-semibold">Kommande möten</h2>
+                  <a class="text-xs font-medium text-primary hover:underline" href="#kalender">Visa kalender</a>
+                </div>
+                <div class="p-5">
+                  <ul id="overview-meetings-list" class="space-y-3">
+                    <!-- Populated dynamically -->
+                  </ul>
+                </div>
+              </section>
+            </div>
+
+            <!-- Bottom Section: Tasks, Weekly Meetings Chart, Pipeline Value -->
+            <div class="mt-6 grid gap-6 xl:grid-cols-3">
+              <!-- Today's Tasks with interactive checklist -->
+              <section class="card-surface">
+                <div class="flex items-center justify-between border-b px-5 py-4">
+                  <h2 class="text-[15px] font-semibold">Dagens uppgifter</h2>
+                  <span id="overview-tasks-count" class="text-xs text-muted-foreground">1/6 klara</span>
+                </div>
+                <div class="p-5">
+                  <div class="mb-4 h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div id="overview-tasks-bar" class="h-full rounded-full bg-primary transition-all duration-300" style="width: 16.66%"></div>
+                  </div>
+                  <ul id="overview-tasks-list" class="space-y-1">
+                    <!-- Populated dynamically -->
+                  </ul>
+                </div>
+              </section>
+
+              <!-- Weekly meetings Bar chart -->
+              <section class="card-surface">
+                <div class="flex items-center justify-between border-b px-5 py-4">
+                  <h2 class="text-[15px] font-semibold">Möten per vecka</h2>
+                </div>
+                <div class="p-5">
+                  <div class="h-64 w-full">
+                    <canvas id="overview-weekly-chart"></canvas>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Pipeline Value breakdown -->
+              <section class="card-surface">
+                <div class="flex items-center justify-between border-b px-5 py-4">
+                  <h2 class="text-[15px] font-semibold">Pipeline-värde</h2>
+                  <a class="text-xs font-medium text-primary hover:underline" href="#pipeline">Öppna</a>
+                </div>
+                <div class="p-5">
+                  <ul id="overview-pipeline-progress" class="space-y-4">
+                    <!-- Populated dynamically -->
+                  </ul>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 2: LEADS ================= -->
+        <section id="view-leads" class="view-panel hidden">
+          <div class="mx-auto max-w-7xl">
+            <!-- Header with count & total value -->
+            <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 class="text-2xl font-bold text-foreground md:text-[28px]">Leads</h1>
+                <p id="leads-header-subtitle" class="mt-1 text-sm text-muted-foreground">18 leads · 2 940 000 kr i potentiellt värde</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-export-leads" class="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring border bg-card hover:bg-muted h-8 rounded-md px-3 text-xs">
+                  <i data-lucide="download" class="h-4 w-4"></i> Exportera
+                </button>
+                <button id="btn-open-create-lead-modal" class="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring bg-primary text-primary-foreground shadow hover:bg-primary/90 h-8 rounded-md px-3 text-xs">
+                  <i data-lucide="plus" class="h-4 w-4"></i> Ny lead
+                </button>
+              </div>
+            </div>
+
+            <!-- Filters & Search Bar -->
+            <div class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <!-- Stage filter pills -->
+              <div class="flex flex-wrap gap-1.5" id="leads-stage-filters">
+                <button data-filter="all" class="stage-filter-btn rounded-lg px-3 py-1.5 text-xs font-medium transition bg-primary text-primary-foreground">Alla</button>
+                <button data-filter="Ny lead" class="stage-filter-btn rounded-lg px-3 py-1.5 text-xs font-medium transition border bg-card hover:bg-muted text-muted-foreground">Ny lead</button>
+                <button data-filter="Kontaktad" class="stage-filter-btn rounded-lg px-3 py-1.5 text-xs font-medium transition border bg-card hover:bg-muted text-muted-foreground">Kontaktad</button>
+                <button data-filter="Uppföljning" class="stage-filter-btn rounded-lg px-3 py-1.5 text-xs font-medium transition border bg-card hover:bg-muted text-muted-foreground">Uppföljning</button>
+                <button data-filter="Möte bokat" class="stage-filter-btn rounded-lg px-3 py-1.5 text-xs font-medium transition border bg-card hover:bg-muted text-muted-foreground">Möte bokat</button>
+                <button data-filter="Vunnen" class="stage-filter-btn rounded-lg px-3 py-1.5 text-xs font-medium transition border bg-card hover:bg-muted text-muted-foreground">Vunnen</button>
+                <button data-filter="Förlorad" class="stage-filter-btn rounded-lg px-3 py-1.5 text-xs font-medium transition border bg-card hover:bg-muted text-muted-foreground">Förlorad</button>
+              </div>
+
+              <!-- Search & Sort -->
+              <div class="flex items-center gap-2">
+                <div class="relative w-full sm:w-64">
+                  <i data-lucide="search" class="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"></i>
+                  <input id="leads-search-input" placeholder="Sök namn, företag, roll..." class="h-8 w-full rounded-lg border bg-surface pl-8 pr-3 text-xs outline-none focus:border-primary focus:bg-card"/>
+                </div>
+              </div>
+            </div>
+
+            <!-- Leads Table Card -->
+            <div class="card-surface overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead class="bg-surface text-left text-xs font-medium text-muted-foreground border-b">
+                    <tr>
+                      <th class="w-10 px-4 py-3">
+                        <input type="checkbox" id="select-all-leads" class="accent-primary rounded"/>
+                      </th>
+                      <th class="px-4 py-3">Kontakt</th>
+                      <th class="px-4 py-3">Företag</th>
+                      <th class="px-4 py-3">Status</th>
+                      <th class="px-4 py-3">
+                        <button id="btn-sort-value" class="inline-flex items-center gap-1 hover:text-foreground">
+                          Värde <i data-lucide="arrow-up-down" class="h-3 w-3"></i>
+                        </button>
+                      </th>
+                      <th class="px-4 py-3">Källa</th>
+                      <th class="px-4 py-3">Ansvarig</th>
+                      <th class="px-4 py-3">Senaste kontakt</th>
+                      <th class="px-4 py-3 text-right">Åtgärd</th>
+                    </tr>
+                  </thead>
+                  <tbody id="leads-table-body" class="divide-y">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+              <!-- Table pagination footer -->
+              <div class="flex items-center justify-between border-t px-4 py-3 text-xs text-muted-foreground">
+                <span id="leads-pagination-info">Visar 1-18 av 18 leads</span>
+                <div class="flex gap-1.5">
+                  <button class="rounded border px-2.5 py-1 hover:bg-muted disabled:opacity-50" disabled>Föregående</button>
+                  <button class="rounded border px-2.5 py-1 hover:bg-muted disabled:opacity-50" disabled>Nästa</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 3: SÄLJPIPELINE (KANBAN) ================= -->
+        <section id="view-pipeline" class="view-panel hidden">
+          <div>
+            <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 class="text-2xl font-bold text-foreground md:text-[28px]">Säljpipeline</h1>
+                <p class="mt-1 text-sm text-muted-foreground">Dra och släpp affärer mellan stegen.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-open-new-deal-modal" class="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring bg-primary text-primary-foreground shadow hover:bg-primary/90 h-8 rounded-md px-3 text-xs">
+                  <i data-lucide="plus" class="h-4 w-4"></i> Ny affär
+                </button>
+              </div>
+            </div>
+
+            <!-- Kanban Board Horizontal Container -->
+            <div class="-mx-4 overflow-x-auto px-4 pb-6 md:-mx-8 md:px-8">
+              <div id="pipeline-board" class="flex min-w-max gap-4">
+                <!-- 6 Kanban Columns injected dynamically -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 4: AKTIVITETER ================= -->
+        <section id="view-aktiviteter" class="view-panel hidden">
+          <div class="mx-auto max-w-7xl">
+            <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 class="text-2xl font-bold text-foreground md:text-[28px]">Aktiviteter</h1>
+                <p class="mt-1 text-sm text-muted-foreground">Allt som händer i ditt säljteam.</p>
+              </div>
+              <button id="btn-open-log-activity-modal" class="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium cursor-pointer transition-colors bg-primary text-primary-foreground shadow hover:bg-primary/90 h-8 rounded-md px-3 text-xs">
+                <i data-lucide="plus" class="h-4 w-4"></i> Logga aktivitet
+              </button>
+            </div>
+
+            <div class="grid gap-6 lg:grid-cols-5">
+              <!-- Timeline Feed -->
+              <section class="card-surface lg:col-span-3">
+                <div class="flex items-center justify-between border-b px-5 py-4">
+                  <h2 class="text-[15px] font-semibold">Aktivitetsflöde</h2>
+                  <select id="activity-filter-select" class="rounded-md border bg-card px-2.5 py-1 text-xs outline-none">
+                    <option value="Alla">Alla</option>
+                    <option value="Möte">Möte</option>
+                    <option value="E-post">E-post</option>
+                    <option value="Samtal">Samtal</option>
+                    <option value="Affär">Affär</option>
+                    <option value="Lead">Lead</option>
+                    <option value="Anteckning">Anteckning</option>
+                  </select>
+                </div>
+                <div class="p-5">
+                  <ol id="activities-timeline" class="relative space-y-5 before:absolute before:left-4 before:top-2 before:h-[calc(100%-1rem)] before:w-px before:bg-border">
+                    <!-- Populated dynamically -->
+                  </ol>
+                </div>
+              </section>
+
+              <!-- Activity summary breakdown -->
+              <section class="card-surface lg:col-span-2 space-y-5 p-5">
+                <h2 class="text-[15px] font-semibold border-b pb-3">Teamets aktivitet (Idag)</h2>
+                
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="grid h-8 w-8 place-items-center rounded-full bg-primary-soft text-xs font-semibold text-primary">ES</div>
+                      <div>
+                        <p class="text-sm font-medium">Erik Svensson</p>
+                        <p class="text-xs text-muted-foreground">3 möten · 2 samtal</p>
+                      </div>
+                    </div>
+                    <span class="rounded bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">+1 affär</span>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="grid h-8 w-8 place-items-center rounded-full bg-violet-soft text-xs font-semibold text-violet">SN</div>
+                      <div>
+                        <p class="text-sm font-medium">Sara Nilsson</p>
+                        <p class="text-xs text-muted-foreground">2 möten · 4 e-post</p>
+                      </div>
+                    </div>
+                    <span class="rounded bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">2 bokade</span>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="grid h-8 w-8 place-items-center rounded-full bg-warning-soft text-xs font-semibold text-warning">OL</div>
+                      <div>
+                        <p class="text-sm font-medium">Oskar Lind</p>
+                        <p class="text-xs text-muted-foreground">1 möte · 5 samtal</p>
+                      </div>
+                    </div>
+                    <span class="rounded bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">4 leads</span>
+                  </div>
+                </div>
+
+                <div class="rounded-xl border bg-surface p-4 mt-6">
+                  <p class="text-xs font-semibold text-foreground">Veckans måluppfyllnad</p>
+                  <p class="text-xs text-muted-foreground mt-0.5">Teamet har nått 88% av mötesmålet för v.43</p>
+                  <div class="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+                    <div class="h-full rounded-full bg-primary" style="width: 88%"></div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 5: KALENDER ================= -->
+        <section id="view-kalender" class="view-panel hidden">
+          <div class="mx-auto max-w-7xl">
+            <!-- Header with week control -->
+            <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 class="text-2xl font-bold text-foreground md:text-[28px]">Kalender</h1>
+                <p id="calendar-week-label" class="mt-1 text-sm text-muted-foreground">Vecka 43 · oktober 2026</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <div class="flex rounded-lg border bg-card">
+                  <button id="btn-prev-week" class="px-2.5 py-1 hover:bg-muted transition" aria-label="Föregående vecka">
+                    <i data-lucide="chevron-left" class="h-4 w-4"></i>
+                  </button>
+                  <button id="btn-today-week" class="border-x px-3 py-1 text-xs font-medium hover:bg-muted transition">Idag</button>
+                  <button id="btn-next-week" class="px-2.5 py-1 hover:bg-muted transition" aria-label="Nästa vecka">
+                    <i data-lucide="chevron-right" class="h-4 w-4"></i>
+                  </button>
+                </div>
+                <button id="btn-share-booking-link" class="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium cursor-pointer transition-colors bg-primary text-primary-foreground shadow hover:bg-primary/90 h-8 rounded-md px-3 text-xs">
+                  <i data-lucide="share-2" class="h-3.5 w-3.5"></i>
+                  <span>Dela bokningslänk</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Calendar Week Grid -->
+            <div class="card-surface overflow-x-auto">
+              <div class="min-w-[760px]">
+                <!-- Header Days of the week -->
+                <div class="grid grid-cols-[60px_repeat(5,1fr)] border-b bg-surface text-center">
+                  <div class="py-3"></div>
+                  <div class="border-l px-3 py-3">
+                    <p class="text-xs text-muted-foreground">Måndag</p>
+                    <p class="mt-0.5 inline-grid h-8 w-8 place-items-center rounded-full font-display text-base font-bold">19</p>
+                  </div>
+                  <div class="border-l px-3 py-3">
+                    <p class="text-xs text-muted-foreground">Tisdag</p>
+                    <p class="mt-0.5 inline-grid h-8 w-8 place-items-center rounded-full font-display text-base font-bold">20</p>
+                  </div>
+                  <div class="border-l px-3 py-3">
+                    <p class="text-xs text-muted-foreground">Onsdag</p>
+                    <p class="mt-0.5 inline-grid h-8 w-8 place-items-center rounded-full font-display text-base font-bold">21</p>
+                  </div>
+                  <div class="border-l px-3 py-3 bg-primary/5">
+                    <p class="text-xs font-semibold text-primary">Torsdag (Idag)</p>
+                    <p class="mt-0.5 inline-grid h-8 w-8 place-items-center rounded-full font-display text-base font-bold bg-primary text-primary-foreground">22</p>
+                  </div>
+                  <div class="border-l px-3 py-3">
+                    <p class="text-xs text-muted-foreground">Fredag</p>
+                    <p class="mt-0.5 inline-grid h-8 w-8 place-items-center rounded-full font-display text-base font-bold">23</p>
+                  </div>
+                </div>
+
+                <!-- Calendar Time Slots Body -->
+                <div id="calendar-slots-grid" class="relative">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 6: STATISTIK ================= -->
+        <section id="view-statistik" class="view-panel hidden">
+          <div class="mx-auto max-w-7xl">
+            <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 class="text-2xl font-bold text-foreground md:text-[28px]">Statistik</h1>
+                <p class="mt-1 text-sm text-muted-foreground">Följ upp teamets resultat och möteseffektivitet.</p>
+              </div>
+              <!-- Period filter -->
+              <div class="flex flex-wrap gap-2">
+                <div class="flex rounded-lg border bg-card p-0.5" id="stats-period-tabs">
+                  <button data-period="7d" class="rounded-md px-3 py-1 text-xs font-medium transition hover:bg-muted text-muted-foreground">7 dagar</button>
+                  <button data-period="30d" class="rounded-md px-3 py-1 text-xs font-medium transition bg-primary text-primary-foreground font-semibold">30 dagar</button>
+                  <button data-period="quarter" class="rounded-md px-3 py-1 text-xs font-medium transition hover:bg-muted text-muted-foreground">Kvartal</button>
+                  <button data-period="year" class="rounded-md px-3 py-1 text-xs font-medium transition hover:bg-muted text-muted-foreground">År</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <div class="card-surface p-5 transition hover:shadow-lift">
+                <div class="flex items-center justify-between">
+                  <p class="text-sm font-medium text-muted-foreground">Vinstfrekvens</p>
+                  <div class="grid h-8 w-8 place-items-center rounded-lg bg-primary-soft text-primary">
+                    <i data-lucide="percent" class="h-4 w-4"></i>
+                  </div>
+                </div>
+                <p id="stats-winrate" class="mt-3 font-display text-[28px] font-bold tracking-tight">31%</p>
+                <div class="mt-1 flex items-center gap-1.5 text-xs">
+                  <span class="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 font-semibold bg-success-soft text-success">
+                    <i data-lucide="arrow-up-right" class="h-3 w-3"></i>4,2%
+                  </span>
+                  <span class="text-muted-foreground">mot förra perioden</span>
+                </div>
+              </div>
+
+              <div class="card-surface p-5 transition hover:shadow-lift">
+                <div class="flex items-center justify-between">
+                  <p class="text-sm font-medium text-muted-foreground">Snittaffär</p>
+                  <div class="grid h-8 w-8 place-items-center rounded-lg bg-primary-soft text-primary">
+                    <i data-lucide="coins" class="h-4 w-4"></i>
+                  </div>
+                </div>
+                <p id="stats-avgdeal" class="mt-3 font-display text-[28px] font-bold tracking-tight">163 tkr</p>
+                <div class="mt-1 flex items-center gap-1.5 text-xs">
+                  <span class="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 font-semibold bg-success-soft text-success">
+                    <i data-lucide="arrow-up-right" class="h-3 w-3"></i>14,0%
+                  </span>
+                  <span class="text-muted-foreground">mot förra perioden</span>
+                </div>
+              </div>
+
+              <div class="card-surface p-5 transition hover:shadow-lift">
+                <div class="flex items-center justify-between">
+                  <p class="text-sm font-medium text-muted-foreground">Försäljningscykel</p>
+                  <div class="grid h-8 w-8 place-items-center rounded-lg bg-primary-soft text-primary">
+                    <i data-lucide="clock" class="h-4 w-4"></i>
+                  </div>
+                </div>
+                <p id="stats-cycle" class="mt-3 font-display text-[28px] font-bold tracking-tight">18 dgr</p>
+                <div class="mt-1 flex items-center gap-1.5 text-xs">
+                  <span class="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 font-semibold bg-success-soft text-success">
+                    <i data-lucide="arrow-down-right" class="h-3 w-3"></i>-3 dgr
+                  </span>
+                  <span class="text-muted-foreground">snabbare avslut</span>
+                </div>
+              </div>
+
+              <div class="card-surface p-5 transition hover:shadow-lift">
+                <div class="flex items-center justify-between">
+                  <p class="text-sm font-medium text-muted-foreground">Mötesnärvaro</p>
+                  <div class="grid h-8 w-8 place-items-center rounded-lg bg-primary-soft text-primary">
+                    <i data-lucide="user-check" class="h-4 w-4"></i>
+                  </div>
+                </div>
+                <p id="stats-attendance" class="mt-3 font-display text-[28px] font-bold tracking-tight">94%</p>
+                <div class="mt-1 flex items-center gap-1.5 text-xs">
+                  <span class="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 font-semibold bg-success-soft text-success">
+                    <i data-lucide="arrow-up-right" class="h-3 w-3"></i>2,1%
+                  </span>
+                  <span class="text-muted-foreground">genomförda möten</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Charts: Weekly Meetings & Lead Sources -->
+            <div class="mt-6 grid gap-6 lg:grid-cols-3">
+              <section class="card-surface lg:col-span-2">
+                <div class="flex items-center justify-between border-b px-5 py-4">
+                  <h2 class="text-[15px] font-semibold">Bokade vs genomförda möten</h2>
+                  <span class="text-xs text-muted-foreground">v.37 - v.43</span>
+                </div>
+                <div class="p-5">
+                  <div class="h-72 w-full">
+                    <canvas id="stats-meetings-chart"></canvas>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Donut Chart: Lead Sources -->
+              <section class="card-surface">
+                <div class="flex items-center justify-between border-b px-5 py-4">
+                  <h2 class="text-[15px] font-semibold">Leadskällor</h2>
+                </div>
+                <div class="p-5 flex flex-col items-center">
+                  <div class="h-48 w-48 relative">
+                    <canvas id="stats-sources-chart"></canvas>
+                  </div>
+                  <div class="w-full mt-4 space-y-2 text-xs">
+                    <div class="flex items-center justify-between">
+                      <span class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-blue-600"></span>LinkedIn</span>
+                      <span class="font-semibold">38%</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-indigo-500"></span>Rekommendation</span>
+                      <span class="font-semibold">24%</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Webbformulär</span>
+                      <span class="font-semibold">18%</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-amber-500"></span>Mässa</span>
+                      <span class="font-semibold">12%</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-slate-400"></span>Övrigt</span>
+                      <span class="font-semibold">8%</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 7: INSTÄLLNINGAR ================= -->
+        <section id="view-installningar" class="view-panel hidden">
+          <div class="mx-auto max-w-4xl space-y-6">
+            <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 class="text-2xl font-bold text-foreground md:text-[28px]">Inställningar</h1>
+                <p class="mt-1 text-sm text-muted-foreground">Anpassa MoteFlow efter ditt team och dina integrationer.</p>
+              </div>
+            </div>
+
+            <!-- Profile settings -->
+            <section class="card-surface">
+              <div class="flex items-center justify-between border-b px-5 py-4">
+                <h2 class="text-[15px] font-semibold">Profil & Organisation</h2>
+              </div>
+              <div class="p-5">
+                <form id="settings-profile-form" class="space-y-4">
+                  <div class="grid gap-4 sm:grid-cols-2">
+                    <label class="text-sm">
+                      <span class="mb-1.5 block font-medium">Namn</span>
+                      <input id="input-profile-name" class="h-9 w-full rounded-lg border bg-card px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" value="Erik Svensson"/>
+                    </label>
+                    <label class="text-sm">
+                      <span class="mb-1.5 block font-medium">E-post</span>
+                      <input id="input-profile-email" class="h-9 w-full rounded-lg border bg-card px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" value="erik@nordicsales.se"/>
+                    </label>
+                    <label class="text-sm">
+                      <span class="mb-1.5 block font-medium">Företag</span>
+                      <input id="input-profile-company" class="h-9 w-full rounded-lg border bg-card px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" value="Nordic Sales AB"/>
+                    </label>
+                    <label class="text-sm">
+                      <span class="mb-1.5 block font-medium">Tidszon</span>
+                      <select id="input-profile-timezone" class="h-9 w-full rounded-lg border bg-card px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15">
+                        <option value="Europe/Stockholm" selected>Europe/Stockholm (CET)</option>
+                        <option value="Europe/London">Europe/London (GMT)</option>
+                        <option value="Europe/Helsinki">Europe/Helsinki (EET)</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="pt-2 flex justify-end">
+                    <button type="submit" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors bg-primary text-primary-foreground shadow hover:bg-primary/90 h-9 px-4 py-2">
+                      Spara ändringar
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </section>
+
+            <!-- Notifications Preferences -->
+            <section class="card-surface">
+              <div class="flex items-center justify-between border-b px-5 py-4">
+                <h2 class="text-[15px] font-semibold">Notiser & Påminnelser</h2>
+              </div>
+              <div class="p-5">
+                <ul class="divide-y text-sm">
+                  <li class="flex items-center justify-between py-3 first:pt-0 last:pb-0">
+                    <div>
+                      <p class="font-medium">Nya bokningar</p>
+                      <p class="text-xs text-muted-foreground">Få e-post och push-notis när en kund bokar ett möte</p>
+                    </div>
+                    <label class="toggle-switch">
+                      <input type="checkbox" checked id="notif-booking-toggle">
+                      <span class="slider"></span>
+                    </label>
+                  </li>
+                  <li class="flex items-center justify-between py-3">
+                    <div>
+                      <p class="font-medium">Mötespåminnelser (15 min innan)</p>
+                      <p class="text-xs text-muted-foreground">Skicka automatisk SMS/e-postpåminnelse till båda parter</p>
+                    </div>
+                    <label class="toggle-switch">
+                      <input type="checkbox" checked id="notif-remind-toggle">
+                      <span class="slider"></span>
+                    </label>
+                  </li>
+                  <li class="flex items-center justify-between py-3">
+                    <div>
+                      <p class="font-medium">Pipeline-uppdateringar</p>
+                      <p class="text-xs text-muted-foreground">Meddela när affärer byter fas eller vinns av kollegor</p>
+                    </div>
+                    <label class="toggle-switch">
+                      <input type="checkbox" checked id="notif-pipeline-toggle">
+                      <span class="slider"></span>
+                    </label>
+                  </li>
+                </ul>
+              </div>
+            </section>
+
+            <!-- Integrations List -->
+            <section class="card-surface">
+              <div class="flex items-center justify-between border-b px-5 py-4">
+                <h2 class="text-[15px] font-semibold">Kalender & CRM-integrationer</h2>
+              </div>
+              <div class="p-5">
+                <ul class="divide-y text-sm">
+                  <li class="flex items-center justify-between py-3 first:pt-0">
+                    <div class="flex items-center gap-3">
+                      <div class="grid h-9 w-9 place-items-center rounded-lg bg-surface border">
+                        <i data-lucide="calendar" class="h-4 w-4 text-primary"></i>
+                      </div>
+                      <div>
+                        <p class="font-medium">Google Calendar</p>
+                        <p class="text-xs text-muted-foreground">Tvåvägssynkning av möten och ledig tid</p>
+                      </div>
+                    </div>
+                    <span class="rounded bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">Ansluten</span>
+                  </li>
+
+                  <li class="flex items-center justify-between py-3">
+                    <div class="flex items-center gap-3">
+                      <div class="grid h-9 w-9 place-items-center rounded-lg bg-surface border">
+                        <i data-lucide="mail" class="h-4 w-4 text-blue-600"></i>
+                      </div>
+                      <div>
+                        <p class="font-medium">Microsoft Outlook / 365</p>
+                        <p class="text-xs text-muted-foreground">Synka Teams-möten och Outlook-kalender</p>
+                      </div>
+                    </div>
+                    <button class="btn-toggle-integration rounded border px-3 py-1 text-xs font-medium hover:bg-muted" data-integration="Outlook">Anslut</button>
+                  </li>
+
+                  <li class="flex items-center justify-between py-3">
+                    <div class="flex items-center gap-3">
+                      <div class="grid h-9 w-9 place-items-center rounded-lg bg-surface border">
+                        <i data-lucide="message-square" class="h-4 w-4 text-amber-600"></i>
+                      </div>
+                      <div>
+                        <p class="font-medium">Slack</p>
+                        <p class="text-xs text-muted-foreground">Notiser om nya möten direkt i er säljkanal</p>
+                      </div>
+                    </div>
+                    <button class="btn-toggle-integration rounded border px-3 py-1 text-xs font-medium hover:bg-muted" data-integration="Slack">Anslut</button>
+                  </li>
+
+                  <li class="flex items-center justify-between py-3 last:pb-0">
+                    <div class="flex items-center gap-3">
+                      <div class="grid h-9 w-9 place-items-center rounded-lg bg-surface border">
+                        <i data-lucide="database" class="h-4 w-4 text-orange-600"></i>
+                      </div>
+                      <div>
+                        <p class="font-medium">HubSpot CRM</p>
+                        <p class="text-xs text-muted-foreground">Synka kontakter, affärer och anteckningar automatiskt</p>
+                      </div>
+                    </div>
+                    <span class="rounded bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">Ansluten</span>
+                  </li>
+                </ul>
+              </div>
+            </section>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= MODALS & DRAWERS ================= -->
+
+  <!-- 1. BOKA MÖTE MODAL -->
+  <div id="modal-book-meeting" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+    <div class="card-surface w-full max-w-lg overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+      <div class="flex items-center justify-between border-b px-5 py-4">
+        <div class="flex items-center gap-2.5">
+          <div class="grid h-8 w-8 place-items-center rounded-lg bg-primary-soft text-primary">
+            <i data-lucide="calendar-plus" class="h-4 w-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold">Boka nytt möte</h3>
+            <p class="text-xs text-muted-foreground">Skapa och synka mötet direkt till kalendern</p>
+          </div>
+        </div>
+        <button id="btn-close-booking-modal" class="rounded p-1 text-muted-foreground hover:bg-muted">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <form id="form-book-meeting" class="p-5 space-y-4">
+        <!-- Lead selector -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Lead / Företag</label>
+          <select id="book-meeting-lead" required class="h-9 w-full rounded-lg border bg-surface px-3 text-sm outline-none focus:border-primary focus:bg-card">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <!-- Meeting Title -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Mötestitel</label>
+          <input id="book-meeting-title" required value="Demo av MoteFlow" placeholder="T.ex. Demo, Behovsanalys, Offert" class="h-9 w-full rounded-lg border bg-surface px-3 text-sm outline-none focus:border-primary focus:bg-card"/>
+        </div>
+
+        <!-- Type & Format -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Format</label>
+            <select id="book-meeting-type" class="h-9 w-full rounded-lg border bg-surface px-3 text-sm outline-none focus:border-primary focus:bg-card">
+              <option value="Video">Videomöte (Google Meet)</option>
+              <option value="Fysiskt">Fysiskt möte</option>
+              <option value="Telefon">Telefonsamtal</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Färgkod</label>
+            <select id="book-meeting-color" class="h-9 w-full rounded-lg border bg-surface px-3 text-sm outline-none focus:border-primary focus:bg-card">
+              <option value="primary">Blå (Standard / Demo)</option>
+              <option value="violet">Lila (Teknisk / Behov)</option>
+              <option value="success">Grön (Avtal / Signering)</option>
+              <option value="warning">Orange (Uppföljning)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Date & Time Slot -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Datum</label>
+            <input type="date" id="book-meeting-date" value="2026-10-22" required class="h-9 w-full rounded-lg border bg-surface px-3 text-sm outline-none focus:border-primary focus:bg-card"/>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Tid</label>
+            <select id="book-meeting-time" class="h-9 w-full rounded-lg border bg-surface px-3 text-sm outline-none focus:border-primary focus:bg-card">
+              <option value="08:30 - 09:30">08:30 - 09:30</option>
+              <option value="09:00 - 10:00">09:00 - 10:00</option>
+              <option value="10:00 - 11:00">10:00 - 11:00</option>
+              <option value="10:30 - 11:30">10:30 - 11:30</option>
+              <option value="11:00 - 12:00">11:00 - 12:00</option>
+              <option value="13:00 - 14:00">13:00 - 14:00</option>
+              <option value="13:30 - 14:30">13:30 - 14:30</option>
+              <option value="14:00 - 14:45" selected>14:00 - 14:45</option>
+              <option value="15:00 - 15:30">15:00 - 15:30</option>
+              <option value="16:00 - 17:00">16:00 - 17:00</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Anteckningar / Agenda</label>
+          <textarea id="book-meeting-notes" rows="2" placeholder="Skriv vad som ska gås igenom..." class="w-full rounded-lg border bg-surface p-2.5 text-sm outline-none focus:border-primary focus:bg-card"></textarea>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center justify-end gap-2 pt-3 border-t">
+          <button type="button" id="btn-cancel-booking-modal" class="rounded-md border px-3.5 py-1.5 text-xs font-medium hover:bg-muted">Avbryt</button>
+          <button type="submit" class="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground shadow hover:bg-primary/90">
+            <i data-lucide="check" class="h-3.5 w-3.5"></i> Bekräfta bokning
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. SKAPA NY LEAD MODAL -->
+  <div id="modal-create-lead" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+    <div class="card-surface w-full max-w-lg overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between border-b px-5 py-4">
+        <h3 class="text-base font-semibold">Skapa ny lead</h3>
+        <button id="btn-close-lead-modal" class="rounded p-1 text-muted-foreground hover:bg-muted">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <form id="form-create-lead" class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-muted-foreground mb-1">Namn *</label>
+            <input id="lead-name" required placeholder="T.ex. Sven Svensson" class="h-9 w-full rounded-lg border bg-surface px-3 text-sm outline-none focus:border-primary focus:bg-card"/>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-muted-foreground mb-1">Företag *</label>
+            <input id="lead-company" required placeholder="T.ex. Scania Nordic AB" class="h-9 w-full rounded-lg border bg-surface px-3 text-sm outline-none focus:border-primary focus:bg-card"/>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-muted-foreground mb-1">Roll</label>
+            <input id="lead-role" placeholder="T.ex. Marknadschef / VD" class="h-9 w-full rounded-lg border bg-surface px-3 text-sm outline-none focus:border-primary focus:bg-card"/>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-muted-foreground mb-1">Ort</label>
+            <input id="lead-city" placeholder="T.ex. Stockholm" class="h-9 w-full rounded-lg border bg-surface px-3 text-sm outline-none focus:border-primary focus:bg-card"/>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-muted-foreground mb-1">Värde (SEK) *</label>
+            <input id="lead-value" type="number" step="1000" value="150000" required class="h-9 w-full rounded-lg border bg-surface px-3 text-sm outline-none focus:border-primary focus:bg-card"/>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-muted-foreground mb-1">Källa</label>
+            <select id="lead-source" class="h-9 w-full rounded-lg border bg-surface px-3 text-sm outline-none focus:border-primary focus:bg-card">
+              <option value="LinkedIn">LinkedIn</option>
+              <option value="Webbformulär">Webbformulär</option>
+              <option value="Rekommendation">Rekommendation</option>
+              <option value="Mässa">Mässa</option>
+              <option value="Webinar">Webinar</option>
+              <option value="Kall bearbetning">Kall bearbetning</option>
+              <option value="Google Ads">Google Ads</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-muted-foreground mb-1">Fas i pipeline</label>
+            <select id="lead-stage" class="h-9 w-full rounded-lg border bg-surface px-3 text-sm outline-none focus:border-primary focus:bg-card">
+              <option value="Ny lead">Ny lead</option>
+              <option value="Kontaktad">Kontaktad</option>
+              <option value="Uppföljning">Uppföljning</option>
+              <option value="Möte bokat">Möte bokat</option>
+              <option value="Vunnen">Vunnen</option>
+              <option value="Förlorad">Förlorad</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-muted-foreground mb-1">Ansvarig</label>
+            <select id="lead-owner" class="h-9 w-full rounded-lg border bg-surface px-3 text-sm outline-none focus:border-primary focus:bg-card">
+              <option value="Erik S.">Erik S. (Säljchef)</option>
+              <option value="Sara N.">Sara N.</option>
+              <option value="Oskar L.">Oskar L.</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t">
+          <button type="button" id="btn-cancel-lead-modal" class="rounded-md border px-3.5 py-1.5 text-xs font-medium hover:bg-muted">Avbryt</button>
+          <button type="submit" class="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground shadow hover:bg-primary/90">
+            Spara lead
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. LEAD DETALJER DRAWER (SLIDE-OVER) -->
+  <div id="drawer-lead-details" class="fixed inset-0 z-50 overflow-hidden modal-backdrop hidden">
+    <div class="absolute inset-y-0 right-0 max-w-full flex pl-10">
+      <div class="w-screen max-w-md bg-card shadow-2xl flex flex-col border-l">
+        <div class="flex items-center justify-between border-b px-5 py-4 bg-surface">
+          <h3 class="text-base font-semibold">Leaddetaljer</h3>
+          <button id="btn-close-lead-drawer" class="rounded p-1 text-muted-foreground hover:bg-muted">
+            <i data-lucide="x" class="h-5 w-5"></i>
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-5 space-y-6" id="lead-drawer-body">
+          <!-- Injected dynamically -->
+        </div>
+
+        <div class="border-t p-4 bg-surface flex items-center justify-between">
+          <button id="btn-drawer-delete-lead" class="text-xs text-destructive hover:underline font-medium">Radera lead</button>
+          <button id="btn-drawer-book-meeting" class="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground shadow hover:bg-primary/90">
+            <i data-lucide="calendar-plus" class="h-3.5 w-3.5"></i> Boka möte
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. MÖTE DETALJER MODAL -->
+  <div id="modal-meeting-details" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+    <div class="card-surface w-full max-w-md overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between border-b px-5 py-4">
+        <h3 class="text-base font-semibold" id="meeting-detail-title">Mötesdetaljer</h3>
+        <button id="btn-close-meeting-detail" class="rounded p-1 text-muted-foreground hover:bg-muted">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4" id="meeting-detail-content">
+        <!-- Injected dynamically -->
+      </div>
+      <div class="border-t p-4 flex items-center justify-between bg-surface">
+        <button id="btn-cancel-meeting" class="text-xs text-destructive hover:underline font-medium">Avboka möte</button>
+        <button id="btn-join-meeting" class="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground shadow hover:bg-primary/90">
+          <i data-lucide="video" class="h-3.5 w-3.5"></i> Anslut till mötet
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. SEARCH & COMMAND PALETTE MODAL (⌘K) -->
+  <div id="modal-search-palette" class="fixed inset-0 z-50 flex items-start justify-center pt-20 p-4 modal-backdrop hidden">
+    <div class="card-surface w-full max-w-xl overflow-hidden shadow-2xl">
+      <div class="flex items-center gap-3 border-b px-4 py-3">
+        <i data-lucide="search" class="h-5 w-5 text-muted-foreground"></i>
+        <input id="palette-search-input" placeholder="Sök leads, företag, möten, aktiviteter..." class="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"/>
+        <kbd class="rounded border bg-surface px-1.5 py-0.5 text-[10px] text-muted-foreground">ESC</kbd>
+      </div>
+      <div id="palette-results" class="max-h-80 overflow-y-auto p-2 text-sm divide-y">
+        <!-- Results injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Application scripts -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
